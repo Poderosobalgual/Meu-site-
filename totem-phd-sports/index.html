@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="totem.css">
 </head>
 <body>
@@ -48,6 +49,20 @@
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20.5l1.4-4.1A8.5 8.5 0 1 1 8.6 19z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9-4.4-4.1 6-.7z"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5 12.5v8h14v-8M12 8.5v12M12 8.5S10.5 4 8 4.2C5.6 4.4 6 8.5 12 8.5zM12 8.5s1.5-4.5 4-4.3c2.4.2 2 4.3-4 4.3z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21.5s-7-6.2-7-11.6a7 7 0 0 1 14 0c0 5.4-7 11.6-7 11.6z"/><circle cx="12" cy="9.8" r="2.6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.6-4.6"/></symbol>
+  <symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4.5" width="14" height="15" rx="2"/><path d="M17 8.5h2.5A1.5 1.5 0 0 1 21 10v7.5a2 2 0 0 1-4 0V8.5"/><path d="M6.5 8.5h7M6.5 12h7M6.5 15.5h4"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5.5-5.5L6 19.5"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 19v1.5M19 14h1.5"/></symbol>
+  <symbol id="i-cloud-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M8.6 7.6A6 6 0 0 1 17.3 11a4 4 0 0 1 2.3 7M16 19H7a4.5 4.5 0 0 1-1.4-8.8"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16.5v-4l2-5h10l2 5v4"/><path d="M3.5 12.5h17v4.5h-17z"/><path d="M6.5 17v2.5M17.5 17v2.5"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2.5 15.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5M2.5 19.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 3-1.5"/><path d="M8 13V5.5a2 2 0 0 1 4 0M14 13V5.5a2 2 0 0 1 4 0M8 9h6"/></symbol>
+  <symbol id="i-access" viewBox="0 0 24 24"><circle cx="12" cy="4.5" r="1.8"/><path d="M5.5 8.5l6.5 1.5 6.5-1.5M12 10v4l-3 6.5M12 14l3 6.5"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M8.5 14.5c.9 1.2 2 1.8 3.5 1.8s2.6-.6 3.5-1.8M9 9.5h.01M15 9.5h.01"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11.5A8 8 0 0 0 5.6 7M4 4v4h4M4 12.5A8 8 0 0 0 18.4 17M20 20v-4h-4"/></symbol>
 </svg>
 
@@ -89,7 +104,7 @@
 
   <main class="screens">
 
-    <!-- ============ 0 · TELA DE DESCANSO ============ -->
+    <!-- ============ 0 · TELA INICIAL ============ -->
     <section class="screen screen--inicio is-active" data-screen="inicio" data-action="comecar" aria-label="Toque para começar">
       <div class="attract">
         <div class="logo logo--xl">
@@ -98,20 +113,12 @@
         </div>
 
         <h1 class="attract__title">Seu melhor<br>começa <mark>agora.</mark></h1>
-        <p class="attract__sub">Escolha seu plano e faça sua matrícula aqui mesmo, em menos de 3 minutos.</p>
+        <p class="attract__sub">Planos a partir de <b data-preco-min></b>/mês. Matricule-se aqui mesmo, em 3 minutos.</p>
 
-        <div class="orbit">
-          <span class="orbit__ring"></span>
-          <span class="orbit__disc"></span>
-          <div class="orbit__core">
-            <span class="orbit__eyebrow">Planos a partir de</span>
-            <span class="orbit__price"><small>R$</small><b data-min-int>89</b><small data-min-dec>,90</small></span>
-            <span class="orbit__per">por mês</span>
-          </div>
-          <span class="chip chip--1"><span class="chip__ic"><svg class="ic"><use href="#i-dumbbell"/></svg></span>Musculação</span>
-          <span class="chip chip--2"><span class="chip__ic"><svg class="ic"><use href="#i-users"/></svg></span>Aulas coletivas</span>
-          <span class="chip chip--3"><span class="chip__ic"><svg class="ic"><use href="#i-bolt"/></svg></span>Funcional</span>
-          <span class="chip chip--4"><span class="chip__ic"><svg class="ic"><use href="#i-phone"/></svg></span>App de treinos</span>
+        <!-- ESPAÇO DO BANNER · 968 × 540 px · configure em CONFIG.banners (totem.js) -->
+        <div class="banner" id="banner" aria-roledescription="carrossel" aria-label="Destaques">
+          <div class="banner__track" id="banner-track"></div>
+          <div class="banner__dots" id="banner-dots"></div>
         </div>
 
         <div class="cta">
@@ -121,12 +128,30 @@
           </span>
         </div>
 
+        <div class="tiles">
+          <button type="button" class="tile" data-action="unidades">
+            <span class="tile__ic"><svg class="ic"><use href="#i-pin"/></svg></span>
+            <span class="tile__txt"><strong>Unidades</strong><small>Veja a mais perto de você</small></span>
+            <svg class="ic tile__go"><use href="#i-chevron"/></svg>
+          </button>
+          <button type="button" class="tile tile--news" data-action="noticias">
+            <span class="tile__ic"><svg class="ic"><use href="#i-news"/></svg></span>
+            <span class="tile__txt"><strong>Notícias fitness</strong><small>O que rola no mundo</small></span>
+            <svg class="ic tile__go"><use href="#i-chevron"/></svg>
+          </button>
+        </div>
+
         <ul class="attract__perks">
           <li><svg class="ic"><use href="#i-clock"/></svg>Matrícula em 3 min</li>
           <li><svg class="ic"><use href="#i-card"/></svg>Pix ou cartão</li>
           <li><svg class="ic"><use href="#i-shield"/></svg>Dados protegidos</li>
         </ul>
       </div>
+
+      <button type="button" class="ticker" data-action="noticias" aria-label="Ver notícias fitness">
+        <span class="ticker__tag"><i class="ticker__dot"></i><span id="ticker-label">Notícias fitness</span></span>
+        <span class="ticker__viewport"><span class="ticker__track" id="ticker-track"></span></span>
+      </button>
     </section>
 
     <!-- ============ 1 · PLANOS ============ -->
@@ -235,6 +260,7 @@
             <span class="ticket__eyebrow">Nº da matrícula</span>
             <strong class="ticket__code" data-s="matricula"></strong>
             <span class="ticket__plan" data-s="plano"></span>
+            <span class="ticket__unit" data-s="unidade"></span>
           </div>
           <dl class="ticket__info">
             <div><dt>Mensalidade</dt><dd data-s="mensal"></dd></div>
@@ -256,6 +282,72 @@
         </div>
         <button type="button" class="btn btn--primary" data-action="finalizar">
           Finalizar<svg class="ic"><use href="#i-check"/></svg>
+        </button>
+      </footer>
+    </section>
+    <!-- ============ UNIDADES ============ -->
+    <section class="screen screen--livre screen--unidades" data-screen="unidades">
+      <div class="screen__body" id="unidades-body">
+        <div class="screen__head">
+          <h1>Encontre sua unidade</h1>
+          <p>Veja onde você está, qual unidade fica mais perto e busque por bairro, cidade ou CEP.</p>
+        </div>
+
+        <div class="search" id="search" role="button" tabindex="0" data-action="buscar-unidade" aria-label="Buscar unidade">
+          <span class="search__ic"><svg class="ic"><use href="#i-search"/></svg></span>
+          <span class="search__value"><span class="field__text" id="search-text" data-ph="Bairro, cidade ou CEP"></span><span class="field__caret"></span></span>
+          <button type="button" class="search__clear" id="search-clear" data-action="limpar-busca" aria-label="Limpar busca" hidden><svg class="ic"><use href="#i-close"/></svg></button>
+          <button type="button" class="search__go" data-action="executar-busca">Buscar</button>
+        </div>
+        <p class="search-status" id="search-status"></p>
+        <div class="filters" id="filters" aria-label="Filtrar por comodidade"></div>
+
+        <div class="map-wrap" id="map-wrap">
+          <div class="map" id="map" aria-label="Mapa das unidades"></div>
+          <div class="map__offline"><svg class="ic"><use href="#i-cloud-off"/></svg>Mapa sem conexão no momento</div>
+          <div class="map__ctrl">
+            <button type="button" data-action="zoom-in" aria-label="Aproximar"><svg class="ic"><use href="#i-plus"/></svg></button>
+            <button type="button" data-action="zoom-out" aria-label="Afastar"><svg class="ic"><use href="#i-minus"/></svg></button>
+            <button type="button" data-action="centralizar" aria-label="Ver todas as unidades"><svg class="ic"><use href="#i-target"/></svg></button>
+          </div>
+        </div>
+
+        <div class="unit-focus" id="unit-focus"></div>
+        <h2 class="list-title" id="unit-count"></h2>
+        <ul class="unit-list" id="unit-list"></ul>
+      </div>
+      <footer class="actions">
+        <button type="button" class="btn btn--ghost" data-action="inicio">
+          <svg class="ic"><use href="#i-arrow-left"/></svg>Início
+        </button>
+        <div class="actions__info" id="unidades-info"></div>
+        <button type="button" class="btn btn--primary" data-action="planos">
+          Ver planos<svg class="ic"><use href="#i-arrow-right"/></svg>
+        </button>
+      </footer>
+    </section>
+
+    <!-- ============ NOTÍCIAS ============ -->
+    <section class="screen screen--livre" data-screen="noticias">
+      <div class="screen__body">
+        <div class="screen__head screen__head--row">
+          <div>
+            <h1>Notícias fitness</h1>
+            <p id="news-sub">As últimas do mundo fitness</p>
+          </div>
+          <button type="button" class="btn-chip" data-action="atualizar-noticias">
+            <svg class="ic"><use href="#i-refresh"/></svg>Atualizar
+          </button>
+        </div>
+        <div class="news" id="news"></div>
+      </div>
+      <footer class="actions">
+        <button type="button" class="btn btn--ghost" data-action="inicio">
+          <svg class="ic"><use href="#i-arrow-left"/></svg>Início
+        </button>
+        <div class="actions__info" id="news-info">Toque numa notícia para <b>ler no celular</b></div>
+        <button type="button" class="btn btn--primary" data-action="planos">
+          Ver planos<svg class="ic"><use href="#i-arrow-right"/></svg>
         </button>
       </footer>
     </section>
@@ -306,9 +398,25 @@
     </div>
   </div>
 
+  <!-- ===================== MODAL · QR CODE (rota e notícias) ===================== -->
+  <div class="modal" id="modal-qr" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="modal__card modal__card--qr">
+      <span class="qr-eyebrow" id="qr-eyebrow"></span>
+      <h2 id="qr-title"></h2>
+      <p id="qr-text"></p>
+      <div class="qr-box">
+        <div class="qr-big" id="qr-code"></div>
+        <div class="qr-hint"><svg class="ic"><use href="#i-phone"/></svg><span id="qr-hint"></span></div>
+      </div>
+      <button type="button" class="btn btn--blue btn--block" data-action="fechar-qr">Fechar</button>
+    </div>
+  </div>
+
   <canvas class="confete" id="confete" width="1080" height="1920" aria-hidden="true"></canvas>
 </div>
 
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/qrcode/qrcode.js"></script>
 <script src="totem.js"></script>
 </body>
 </html>
