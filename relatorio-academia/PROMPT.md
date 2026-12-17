@@ -97,7 +97,7 @@ Limites: títulos de item até 60 caracteres e descrições até 200 caracteres.
 Campo sem informação fica "" e lista sem itens fica []. Área vazia some sozinha.
 
 # COMO ENTREGAR
-O modelo tem a logo e o slogan da ph.d sports dentro do próprio arquivo, em linhas muito longas no bloco "IMAGENS DA MARCA". Essas linhas não podem ser alteradas.
+O modelo tem a logo, o slogan e o gerador de PDF da ph.d sports dentro do próprio arquivo, em linhas muito longas nos blocos "IMAGENS DA MARCA" e "GERADOR DE PDF". Essas linhas não podem ser alteradas.
 
 Formato A (o preferido, se você consegue rodar código ou criar arquivos):
 - Abra o arquivo anexado com código. Troque só o trecho entre as linhas "DADOS DO RELATÓRIO — INÍCIO" e "DADOS DO RELATÓRIO — FIM" pelo novo bloco e salve como um arquivo novo.
@@ -116,7 +116,7 @@ Depois da entrega, escreva no máximo 5 linhas: quais áreas você montou (na or
 - Todo número está no relatório ou é uma conta feita com os números dele.
 - Toda pergunta da pessoa tem resposta.
 - O tipo de cada área combina com o conteúdo: positivo, negativo, observação etc.
-- Nada fora do bloco de dados foi alterado, principalmente as imagens da marca.
+- Nada fora do bloco de dados foi alterado, principalmente as imagens da marca e o gerador de PDF.
 ````
 
 ---
@@ -129,3 +129,4 @@ Tudo fica no começo do `modelo-relatorio.html`:
 - **Curva das áreas:** `--raio` (áreas) e `--raio-bloco` (blocos de dentro).
 - **Fonte:** troque o link do Google Fonts e os nomes em `--fonte-titulo` e `--fonte-texto`.
 - **Logo e slogan:** já estão dentro do arquivo. As versões originais estão na pasta `marca/`.
+- **PDF:** o botão "Salvar em PDF" baixa o arquivo direto, em folhas A4, sem abrir a janela de impressão. Quem preferir a impressão normal acha "Imprimir" no menu •••.
