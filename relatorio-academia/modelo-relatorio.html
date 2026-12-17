@@ -91,7 +91,7 @@
   .busca.aberta .lupa{left:19px;transform:translateX(-50%) rotate(-360deg)}
   .lupa svg{width:17px;height:17px}
   .busca input{position:absolute;left:38px;right:14px;top:0;bottom:0;width:calc(100% - 52px);border:0;outline:0;background:none;color:var(--texto);font:500 14px var(--fonte-texto);opacity:0;-webkit-appearance:none;appearance:none;transition:opacity .15s}
-  .busca.aberta input{opacity:1;transition:opacity .3s .3s}
+  .busca.aberta input{opacity:1;transition:opacity .2s .08s}
   .busca input::-webkit-search-cancel-button{display:none}
   .busca input::placeholder{color:var(--sub)}
   .busca-conta{position:absolute;right:0;top:calc(100% + 8px);padding:5px 10px;border-radius:10px;background:var(--superficie);border:1px solid var(--linha);box-shadow:var(--sombra);font-size:13px;font-weight:600;color:var(--sub);white-space:nowrap;opacity:0;transform:translateY(-4px);transition:.2s;pointer-events:none}
@@ -130,12 +130,12 @@
   .hero-slogan{width:min(300px,72vw);height:auto}
 
   /* 6. botão que vira barra de progresso */
-  .bp{position:relative;width:180px;height:50px;border:0;border-radius:99px;background:var(--amarelo);color:var(--marinho);font:700 15px var(--fonte-texto);cursor:pointer;overflow:hidden;transition:width .45s cubic-bezier(.6,0,.2,1),height .45s cubic-bezier(.6,0,.2,1),background .3s}
+  .bp{position:relative;width:180px;height:50px;border:0;border-radius:99px;background:var(--amarelo);color:var(--marinho);font:700 15px var(--fonte-texto);cursor:pointer;overflow:hidden;transition:width .3s cubic-bezier(.6,0,.2,1),height .3s cubic-bezier(.6,0,.2,1),background .3s,color .3s}
   .bp .enche{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--amarelo)}
-  .bp .tx{position:relative;transition:opacity .2s}
+  .bp .tx{position:relative;display:inline-block;transition:opacity .2s}
   .bp.barra{width:min(260px,62vw);height:8px;background:rgb(255 255 255 / .22);cursor:default}
   .bp.barra .tx{opacity:0}
-  .bp.ok{background:#fff}
+  .bp.ok{background:var(--bom);color:#fff}
 
   /* 3. botão ímã */
   .ima{padding:14px 26px;border:1px solid rgb(255 255 255 / .6);border-radius:99px;background:rgb(3 10 30 / .25);color:#fff;font:700 15px var(--fonte-texto);cursor:pointer;transition:transform .6s cubic-bezier(.2,.9,.3,1.4),background .2s}
@@ -228,6 +228,37 @@
   .hold span{position:relative;transition:color .2s}
   .hold.segurando span,.hold.feito span{color:#fff}
 
+  /* ================= DETALHES DE DESIGN ================= */
+  /* pulsar pra confirmar: quem clicou sente que deu certo */
+  .pulsa{animation:pulsar .62s cubic-bezier(.2,.9,.3,1.2)}
+  @keyframes pulsar{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bom) 55%,transparent)}30%{transform:scale(1.05)}100%{box-shadow:0 0 0 18px color-mix(in srgb,var(--bom) 0%,transparent);transform:scale(1)}}
+
+  /* expandir o cartão: o texto completo abre dentro do próprio cartão */
+  .mais{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1)}
+  .mais > div{overflow:hidden;min-height:0}
+  .mais p{margin:10px 0 0;color:var(--texto)}
+  .item.aberto .mais{grid-template-rows:1fr}
+  .ver-mais{display:inline-flex;align-items:center;gap:4px;margin:8px 0 0 -2px;padding:6px 2px;border:0;background:none;color:var(--azul-texto);font:700 14px var(--fonte-texto);cursor:pointer}
+  .ver-mais span{display:inline-block}
+  .ver-mais svg{width:17px;height:17px;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .item.aberto .ver-mais svg{transform:rotate(180deg)}
+  .bloco .ver-mais + .chip{margin-top:10px}
+  .ver-mais + .chip{display:flex;width:max-content}
+
+  /* revelar com máscara: logo abre do centro e o slogan aparece como cortina abrindo */
+  .hero-logo{animation:revela-logo .7s cubic-bezier(.2,.8,.2,1) .1s backwards}
+  .hero-slogan{animation:cortina 1s cubic-bezier(.6,0,.2,1) .5s backwards}
+  @keyframes revela-logo{from{clip-path:circle(0% at 50% 50%)}to{clip-path:circle(100% at 50% 50%)}}
+  @keyframes cortina{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+  /* escurecer o fundo: com o menu aberto, o resto da página recua */
+  .veu{position:fixed;inset:0;z-index:35;background:rgb(4 12 30 / .45);opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+  .veu.on{opacity:1;visibility:visible;transition:opacity .2s,visibility 0s}
+
+  /* lei de Fitts: no fim da leitura, confirmar e salvar ficam grandes e perto */
+  .confirmar .bp{margin-left:auto}
+  .confirmar .bp.barra{background:var(--linha)}
+
   /* busca: realce dos resultados */
   .item{transition:opacity .2s,background-color .2s}
   .item.apagado{opacity:.25}
@@ -271,6 +302,19 @@
   }
   @media (max-width:520px){
     .kpis{grid-template-columns:minmax(0,1fr)}
+    .confirmar .hold,.confirmar .bp{flex:1 1 100%;margin-left:0}
+    .confirmar .bp{height:54px}
+  }
+  /* lei de Fitts: no toque, nenhum botão menor que 44px */
+  @media (pointer:coarse){
+    .gat{width:44px;height:44px}
+    .busca{width:44px;height:44px}
+    .lupa{width:42px;height:42px}
+    .busca input{left:44px;width:calc(100% - 58px)}
+    .busca.aberta .lupa{left:22px}
+    .abas button{padding:12px 16px}
+    .tg::after{content:"";position:absolute;inset:-8px -4px}
+    .ver-mais{padding:12px 4px;margin-top:2px}
   }
 
   /* movimento reduzido: tira as animações automáticas, mantém o "segurar" */
@@ -294,7 +338,8 @@
     .area-topo{break-after:avoid}
     .bloco,.kpi,.passo,.pergunta-bloco,.linha-tempo li,.confirmar{break-inside:avoid}
     .confirmar:not(.ok){display:none}
-    .confirmar.ok p{display:none}
+    .confirmar.ok p,.confirmar .bp,.ver-mais,.veu{display:none!important}
+    .mais{grid-template-rows:1fr!important}
   }
 </style>
 </head>
@@ -320,10 +365,8 @@
 
 <div class="menu" id="menu" role="menu" aria-label="Mais opções">
   <button type="button" role="menuitem" data-acao="pdf">Salvar em PDF</button>
-  <button type="button" role="menuitem" data-acao="imprimir">Imprimir</button>
   <button type="button" role="menuitem" data-acao="copiar">Copiar resumo em texto</button>
-  <button type="button" role="menuitem" data-acao="tema">Trocar tema</button>
-  <button type="button" role="menuitem" data-acao="topo">Voltar ao início</button>
+  <button type="button" role="menuitem" data-acao="imprimir">Imprimir</button>
 </div>
 
 <main class="pagina" id="pagina">
@@ -355,6 +398,8 @@
    As áreas seguem o relatório que a pessoa mandou: mesmos nomes, mesma ordem.
    Tipos de área: "numeros", "linha-do-tempo", "positivo", "negativo",
    "observacao", "lista", "perguntas", "plano", "texto".
+   Item com texto longo: a "descricao" fica curta e o resto vai em "detalhe",
+   que abre no "Ver mais" do próprio cartão e sai inteiro no PDF.
    ===================================================================== */
 const RELATORIO = {
   tipo: "Relatório mensal da academia",
@@ -389,14 +434,16 @@ const RELATORIO = {
       aba: "Deu certo", titulo: "O que deu certo", descricao: "", tipo: "positivo",
       itens: [
         { titulo: "Black Friday trouxe 58 planos anuais", descricao: "Plano anual prende o aluno por 12 meses e adianta o caixa de dezembro.", nivel: "alto", etiqueta: "" },
-        { titulo: "O desafio de verão engajou", descricao: "81% de presença nas três primeiras semanas entre os 96 inscritos.", nivel: "alto", etiqueta: "" },
+        { titulo: "O desafio de verão engajou", descricao: "81% de presença nas três primeiras semanas entre os 96 inscritos.", nivel: "alto", etiqueta: "",
+          detalhe: "O desafio teve meta semanal e ranking no mural da recepção. Quem participou pediu uma segunda edição, e 12 inscritos trouxeram um amigo para treinar junto." },
         { titulo: "Turma das 6h30 lotou rápido", descricao: "Tem procura no começo da manhã.", nivel: "médio", etiqueta: "" }
       ]
     },
     {
       aba: "Melhorar", titulo: "O que precisa melhorar", descricao: "", tipo: "negativo",
       itens: [
-        { titulo: "Cancelamentos subiram 9%", descricao: "70% de quem saiu tinha menos de 90 dias de matrícula.", nivel: "alto", etiqueta: "" },
+        { titulo: "Cancelamentos subiram 9%", descricao: "70% de quem saiu tinha menos de 90 dias de matrícula.", nivel: "alto", etiqueta: "",
+          detalhe: "Dos 61 cancelamentos, 43 foram de alunos com menos de 90 dias de casa. A maior parte parou de vir antes da terceira semana, antes de criar o hábito de treinar." },
         { titulo: "Esteiras paradas no horário de pico", descricao: "14 reclamações em 3 dias, todas das 18h às 20h.", nivel: "médio", etiqueta: "" },
         { titulo: "Limpeza do vestiário masculino no sábado", descricao: "6 reclamações no mês.", nivel: "baixo", etiqueta: "" }
       ]
@@ -523,6 +570,57 @@ function buscavel(node, ...partes) {
   node.classList.add('item');
   node.dataset.busca = norm(partes.join(' '));
   return node;
+}
+// troca com desfoque: um texto vira o outro, tudo em menos de 400 ms
+async function trocarTexto(alvo, novo) {
+  if (!alvo || alvo.textContent === novo) return;
+  if (reduz || !alvo.animate) { alvo.textContent = novo; return; }
+  const sumido = { opacity: 0, filter: 'blur(6px)', transform: 'scale(.92)' }, normal = { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' };
+  try { await alvo.animate([normal, sumido], { duration: 140, easing: 'ease-in' }).finished; } catch (e) {}
+  alvo.textContent = novo;
+  alvo.animate([sumido, normal], { duration: 200, easing: 'ease-out' });
+}
+// pulsar pra confirmar: a pessoa sente que deu certo
+function pulsar(alvo) {
+  if (reduz) return;
+  alvo.classList.remove('pulsa');
+  void alvo.offsetWidth;
+  alvo.classList.add('pulsa');
+  alvo.addEventListener('animationend', () => alvo.classList.remove('pulsa'), { once: true });
+}
+// expandir o cartão: o texto completo abre dentro do próprio cartão, o olho não se perde
+let contaMais = 0;
+function expansivel(item, texto, onde = item) {
+  const partes = txt(texto).split(/\n+/).map(txt).filter(Boolean);
+  if (!partes.length) return;
+  const caixa = el('div', 'mais');
+  caixa.id = 'mais-' + (++contaMais);
+  caixa.inert = true;
+  const dentro = el('div');
+  partes.forEach(t => dentro.append(el('p', null, t)));
+  caixa.append(dentro);
+  const b = el('button', 'ver-mais');
+  b.type = 'button';
+  b.setAttribute('aria-expanded', 'false');
+  b.setAttribute('aria-controls', caixa.id);
+  b.append(el('span', null, 'Ver mais'));
+  b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+  b.addEventListener('click', () => abrirCartao(item, !item.classList.contains('aberto')));
+  onde.append(caixa, b);
+  item.classList.add('expansivel');
+}
+function abrirCartao(item, abrir) {
+  const b = item.querySelector('.ver-mais'), caixa = item.querySelector('.mais');
+  if (!b || item.classList.contains('aberto') === abrir) return;
+  const grade = item.parentElement, vizinhos = [...grade.children].filter(v => v !== item);
+  // os vizinhos da fileira ficam do tamanho que estão: só o cartão aberto cresce
+  if (abrir) vizinhos.forEach(v => { if (!v.classList.contains('aberto') && !v.style.minHeight) { v.style.minHeight = v.offsetHeight + 'px'; v.style.alignSelf = 'start'; } });
+  item.style.minHeight = item.style.alignSelf = '';
+  item.classList.toggle('aberto', abrir);
+  b.setAttribute('aria-expanded', String(abrir));
+  caixa.inert = !abrir;
+  trocarTexto(b.querySelector('span'), abrir ? 'Ver menos' : 'Ver mais');
+  if (!abrir) setTimeout(() => { if (!grade.querySelector(':scope > .aberto')) vizinhos.forEach(v => { v.style.minHeight = v.style.alignSelf = ''; }); }, 360);
 }
 // aceita o tipo escrito de jeitos diferentes
 function tipoArea(t) {
@@ -652,9 +750,10 @@ const RENDER = {
       const corpo = el('div', 'lt-corpo');
       corpo.append(el('h3', null, f.titulo || f.descricao));
       if (txt(f.titulo) && txt(f.descricao)) corpo.append(el('p', null, f.descricao));
+      expansivel(li, f.detalhe, corpo);
       if (txt(f.etiqueta)) corpo.append(chip(txt(f.etiqueta), 'azul'));
       li.append(el('span', 'lt-data', f.quando), ponto, corpo);
-      ol.append(buscavel(li, f.quando, f.titulo, f.descricao, f.etiqueta));
+      ol.append(buscavel(li, f.quando, f.titulo, f.descricao, f.etiqueta, f.detalhe));
     });
     sec.append(ol);
     return itens.length;
@@ -668,13 +767,14 @@ const RENDER = {
         b.append(el('h3', null, p.titulo));
         if (txt(p.descricao)) b.append(el('p', null, p.descricao));
       } else b.append(el('p', 'bloco-texto', p.descricao));
+      expansivel(b, p.detalhe);
       const nv = nivel(p.nivel);
       const textoChip = txt(p.etiqueta) || (nv && NIVEL_TXT[tipo] ? NIVEL_TXT[tipo][nv] : '');
       if (textoChip) {
         const cor = nv && NIVEL_COR[tipo] ? NIVEL_COR[tipo][nv] : (nv === 3 ? 'forte' : 'azul');
         b.append(chip(textoChip, cor, tipo === 'negativo' && nv > 1 ? 'alerta' : null));
       }
-      grade.append(buscavel(b, p.titulo, p.descricao, p.etiqueta, p.nivel));
+      grade.append(buscavel(b, p.titulo, p.descricao, p.etiqueta, p.nivel, p.detalhe));
     });
     sec.append(grade);
     return itens.length;
@@ -707,10 +807,11 @@ const RENDER = {
         mp.append(sp);
       });
       if (mp.children.length) corpo.append(mp);
+      expansivel(li, p.detalhe, corpo);
       li.append(corpo);
       const nv = nivel(p.prioridade);
       if (nv) li.append(chip('Prioridade ' + ['', 'baixa', 'média', 'alta'][nv], ['', 'neutro', 'azul', 'forte'][nv]));
-      ol.append(buscavel(li, p.acao, p.titulo, p.descricao, p.responsavel, p.prazo, p.prioridade));
+      ol.append(buscavel(li, p.acao, p.titulo, p.descricao, p.responsavel, p.prazo, p.prioridade, p.detalhe));
     });
     sec.append(ol);
     return itens.length;
@@ -745,7 +846,10 @@ const conf = el('div', 'confirmar');
 const hold = el('button', 'hold');
 hold.type = 'button';
 hold.append(el('span', null, 'Segure para confirmar a leitura'));
-conf.append(hold, el('p', null, 'Segure o botão até a barra encher.'));
+const bpFim = el('button', 'bp');
+bpFim.type = 'button';
+bpFim.append(el('span', 'enche'), el('span', 'tx', 'Salvar em PDF'));
+conf.append(hold, el('p', null, 'Segure o botão até a barra encher.'), bpFim);
 pagina.append(conf);
 
 /* rodapé */
@@ -830,7 +934,7 @@ function aplicarTema(escuro, animar, salvar = true) {
     const quadros = escuro
       ? [{ left: DESL + 'px', width: '24px' }, { left: DESL + 'px', width: '36px', offset: .45 }, { left: LIG + 'px', width: '24px' }]
       : [{ left: LIG + 'px', width: '24px' }, { left: (LIG - 12) + 'px', width: '36px', offset: .45 }, { left: DESL + 'px', width: '24px' }];
-    knob.animate(quadros, { duration: 420, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    knob.animate(quadros, { duration: 340, easing: 'cubic-bezier(.3,.7,.2,1)' });
   }
   knob.style.left = (escuro ? LIG : DESL) + 'px';
   if (salvar) guardar('relatorio-phd-tema', escuro ? 'escuro' : 'claro');
@@ -847,7 +951,7 @@ function abrirBusca() {
   cab.classList.add('buscando');
   lupa.setAttribute('aria-expanded', 'true');
   campo.tabIndex = 0;
-  setTimeout(() => campo.focus({ preventScroll: true }), reduz ? 0 : 350);
+  campo.focus({ preventScroll: true }); // uso frequente: dá pra digitar na hora
   setTimeout(pontas, 600);
 }
 function fecharBusca() {
@@ -868,6 +972,11 @@ function buscar(q) {
     it.classList.toggle('apagado', !!n && !ok);
     it.classList.toggle('achado', !!n && ok);
     if (n && ok) achados.push(it);
+    if (it.querySelector('.mais')) {
+      const noDetalhe = !!n && ok && norm(it.querySelector('.mais').textContent).includes(n);
+      if (noDetalhe && !it.classList.contains('aberto')) { it.dataset.pelaBusca = '1'; abrirCartao(it, true); }
+      else if (!noDetalhe && it.dataset.pelaBusca) { delete it.dataset.pelaBusca; abrirCartao(it, false); }
+    }
   });
   conta.textContent = !n ? '' : achados.length ? `${achados.length} ${achados.length === 1 ? 'resultado' : 'resultados'}. Enter pula pro próximo.` : 'Nada encontrado com esse termo.';
   conta.classList.toggle('on', !!n);
@@ -889,9 +998,13 @@ document.addEventListener('click', () => { if (busca.classList.contains('aberta'
 
 /* 7. menu que nasce de um botão */
 const menu = $('#menu'), maisBtn = $('#maisBtn');
+const veu = el('div', 'veu'); // escurecer o fundo: se tudo chama, nada chama
+veu.setAttribute('aria-hidden', 'true');
+document.body.append(veu);
 function fecharMenu(devolverFoco) {
   if (!menu.classList.contains('aberto')) return;
   menu.classList.remove('aberto');
+  veu.classList.remove('on');
   maisBtn.setAttribute('aria-expanded', 'false');
   if (devolverFoco) maisBtn.focus();
 }
@@ -908,6 +1021,7 @@ maisBtn.addEventListener('click', e => {
   menu.offsetWidth; // aplica antes de animar
   menu.style.transition = '';
   menu.classList.add('aberto');
+  veu.classList.add('on');
   maisBtn.setAttribute('aria-expanded', 'true');
   setTimeout(() => menu.querySelector('button').focus({ preventScroll: true }), 30);
 });
@@ -920,8 +1034,6 @@ menu.addEventListener('click', e => {
   if (acao === 'pdf') salvarPdf();
   if (acao === 'imprimir') setTimeout(imprimir, 200);
   if (acao === 'copiar') copiarResumo();
-  if (acao === 'tema') aplicarTema(!tg.classList.contains('on'), true);
-  if (acao === 'topo') irPara(0);
 });
 menu.addEventListener('keydown', e => {
   const itens = $$('button', menu), i = itens.indexOf(document.activeElement);
@@ -963,11 +1075,11 @@ async function copiarResumo() {
   const texto = resumoTexto();
   try { await navigator.clipboard.writeText(texto); }
   catch (e) { const a = document.createElement('textarea'); a.value = texto; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
-  avisar('Resumo copiado');
+  avisar('✓ Resumo copiado');
 }
 
 /* 6. botão que vira barra de progresso → gera e baixa o PDF de verdade */
-const bp = $('#pdfBtn'), enche = bp.querySelector('.enche'), bpTx = bp.querySelector('.tx');
+const bp = $('#pdfBtn');
 let ocupado = false;
 function prepararImpressao() { $$('.kpi .esq').forEach(e => e.remove()); }
 function imprimir() { prepararImpressao(); window.print(); }
@@ -992,8 +1104,9 @@ function regrasDeImpressao() {
 // cópia parada da página, sem os botões, num quadro escondido
 async function montarCopia() {
   const copia = document.documentElement.cloneNode(true);
-  copia.querySelectorAll('script:not(#gerador-pdf),noscript,iframe,.cabecalho,.menu,.aviso,.acoes-hero,.rodape,.confirmar:not(.ok),.kpi .esq').forEach(n => n.remove());
-  copia.querySelectorAll('.item').forEach(n => n.classList.remove('apagado', 'achado', 'foco'));
+  copia.querySelectorAll('script:not(#gerador-pdf),noscript,iframe,.cabecalho,.menu,.veu,.aviso,.acoes-hero,.rodape,.confirmar:not(.ok),.confirmar .bp,.ver-mais,.kpi .esq').forEach(n => n.remove());
+  copia.querySelectorAll('.expansivel').forEach(n => n.classList.add('aberto')); // no PDF todo cartão sai aberto
+  copia.querySelectorAll('.item').forEach(n => { n.classList.remove('apagado', 'achado', 'foco'); n.style.minHeight = n.style.alignSelf = ''; });
   copia.dataset.tema = 'claro';
   const estilo = document.createElement('style');
   estilo.textContent = regrasDeImpressao() +
@@ -1152,47 +1265,54 @@ function baixar(blob, nome) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 
-async function salvarPdf() {
+const visivel = b => { const r = b.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight; };
+async function salvarPdf(botao) {
   if (ocupado) return;
+  botao = botao || [bp, bpFim].find(visivel) || bp;
+  const enche = botao.querySelector('.enche'), tx = botao.querySelector('.tx');
   ocupado = true;
-  bp.setAttribute('aria-busy', 'true');
+  botao.setAttribute('aria-busy', 'true');
   avisar('Gerando o PDF…', 0);
   enche.style.transition = 'none';
   enche.style.width = '0%';
-  if (reduz) bpTx.textContent = 'Gerando o PDF…';
+  if (reduz) tx.textContent = 'Gerando o PDF…';
   else {
-    bp.classList.add('barra'); // 1) o botão afina e vira barra
-    await esperar(450);
+    botao.classList.add('barra'); // 1) o botão afina e vira barra (resposta na hora)
+    await esperar(300);
     enche.style.transition = 'width .3s ease-out';
   }
   const progresso = f => { enche.style.width = Math.round(Math.min(1, f) * 100) + '%'; }; // 2) a barra enche com o progresso real
   try {
     const arquivo = await gerarPdf(progresso);
     progresso(1);
-    await esperar(reduz ? 0 : 350);
+    await esperar(reduz ? 0 : 320);
     const nome = nomeDoPdf();
     baixar(arquivo, nome);
-    bp.classList.remove('barra');
-    bp.classList.add('ok'); // 3) volta a ser botão
-    bpTx.textContent = 'PDF salvo ✓';
+    enche.style.transition = 'none';
+    enche.style.width = ''; // a barra amarela sai e o botão fica verde
+    botao.classList.remove('barra');
+    botao.classList.add('ok'); // 3) volta a ser botão, verde
+    trocarTexto(tx, '✓ PDF salvo'); // o texto vira o outro com desfoque
+    pulsar(botao); // e pulsa: deu certo
     avisar('PDF salvo: ' + nome, 3200);
   } catch (e) {
     console.error(e);
-    bp.classList.remove('barra');
-    bpTx.textContent = 'Salvar em PDF';
+    botao.classList.remove('barra');
+    tx.textContent = 'Salvar em PDF';
     avisar('Não deu para gerar o PDF aqui. Na janela que abrir, escolha "Salvar como PDF".', 5000);
     await esperar(700);
     imprimir();
   }
-  await esperar(1800);
-  bp.classList.remove('ok');
-  bpTx.textContent = 'Salvar em PDF';
+  await esperar(2000);
+  botao.classList.remove('ok');
+  trocarTexto(tx, 'Salvar em PDF');
   enche.style.transition = 'none';
   enche.style.width = '';
-  bp.removeAttribute('aria-busy');
+  botao.removeAttribute('aria-busy');
   ocupado = false;
 }
-bp.onclick = salvarPdf;
+bp.onclick = () => salvarPdf(bp);
+bpFim.onclick = () => salvarPdf(bpFim);
 
 /* 3. botão ímã → vai para a primeira área de plano */
 const ima = $('#irPlano'), imaTx = ima.querySelector('span'), hero = $('#inicio');
@@ -1242,11 +1362,12 @@ $$('.kpis').forEach(grade => {
 
 /* 2. segurar pra confirmar a leitura */
 const holdTx = hold.querySelector('span');
-function marcarLido(quando) {
+function marcarLido(quando, agora) {
   hold.classList.remove('segurando');
   hold.classList.add('feito');
   hold.setAttribute('aria-disabled', 'true');
-  holdTx.textContent = '✓ Leitura confirmada' + (quando ? ' em ' + quando : '');
+  const frase = '✓ Leitura confirmada' + (quando ? ' em ' + quando : '');
+  if (agora) { trocarTexto(holdTx, frase); pulsar(hold); } else holdTx.textContent = frase;
   conf.classList.add('ok');
   conf.querySelector('p').textContent = 'Obrigado. Isso fica salvo neste navegador.';
 }
@@ -1264,7 +1385,7 @@ hold.addEventListener('transitionend', e => {
   if (e.pseudoElement === '::before' && hold.classList.contains('segurando')) {
     const hoje = new Date().toLocaleDateString('pt-BR');
     guardar(chaveLeitura, hoje);
-    marcarLido(hoje);
+    marcarLido(hoje, true);
   }
 });
 })();
