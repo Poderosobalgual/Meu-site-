@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: conferencia-antes-de-gerar
+expected_outcome: |
+  A skill NÃO gera o relatório na primeira resposta. Ela devolve uma conferência: o que entendeu,
+  o que falta (a unidade não foi dita; os números não têm base de comparação; o motivo dos
+  cancelamentos), o que não bate (os planos vendidos somam 87, mas o texto diz 92 matrículas) e
+  quais gráficos vai montar com quais números, e pede para a pessoa completar antes de gerar.

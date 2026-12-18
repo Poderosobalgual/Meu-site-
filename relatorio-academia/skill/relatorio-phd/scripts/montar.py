@@ -41,7 +41,19 @@ CAMPOS_ITEM = {
     "plano": {"acao", "responsavel", "prazo", "prioridade", "detalhe"},
     "perguntas": {"pergunta", "resposta"},
 }
-TIPOS = list(CAMPOS_ITEM) + ["texto"]
+TIPOS = list(CAMPOS_ITEM) + ["texto", "graficos"]
+
+# gráficos: o nome que vem no JSON -> o desenho que o modelo faz (mesmos apelidos do modelo)
+TIPOS_GRAFICO = {
+    "barras": "barras", "colunas": "barras", "barras-verticais": "barras",
+    "barras-horizontais": "horizontais", "horizontais": "horizontais", "ranking": "horizontais",
+    "linha": "linha", "linhas": "linha", "evolucao": "linha", "tendencia": "linha",
+    "comparacao": "comparacao", "antes-depois": "comparacao", "antes-e-depois": "comparacao",
+    "meta": "meta", "metas": "meta", "progresso": "meta",
+    "rosca": "rosca", "pizza": "rosca", "donut": "rosca", "divisao": "rosca",
+}
+CAMPOS_GRAFICO = {"grafico", "titulo", "descricao", "unidade", "categorias", "series", "valores",
+                  "metas", "situacoes", "melhor", "total"}
 
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\U00002600-\U000027BF\U0001F1E6-\U0001F1FF\uFE0F]")
 TAG_HTML = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>")
@@ -66,7 +78,7 @@ def tipo_area(t):
     for prefixo, tipo in (("positiv", "positivo"), ("negativ", "negativo"), ("observ", "observacao"),
                           ("pergunta", "perguntas"), ("pedido", "perguntas"), ("plano", "plano"),
                           ("proxim", "plano"), ("acao", "plano"), ("acoes", "plano"), ("texto", "texto"),
-                          ("lista", "lista")):
+                          ("lista", "lista"), ("grafic", "graficos")):
         if n.startswith(prefixo):
             return tipo
     return None
@@ -152,6 +164,110 @@ class Conferencia:
             self.aviso(onde, "tem emoji. O relatório não usa emoji.")
 
 
+def numero(v):
+    """Lê um número como o modelo lê: 1284, "1.284", "186,4", "R$ 1.200,50"."""
+    if isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return float(v)
+    s = re.sub(r"[^\d,.\-−]", "", str(v or "")).replace("−", "-")
+    if not s:
+        return None
+    if re.search(r",\d{1,2}$", s) or ("," in s and "." not in s):
+        s = s.replace(".", "").replace(",", ".")
+    else:
+        s = s.replace(",", "")
+    try:
+        return float(s)
+    except ValueError:
+        return None
+
+
+def conferir_graficos(c, onde, graficos):
+    if not isinstance(graficos, list):
+        c.erro(onde + " graficos", "tem que ser uma lista de gráficos [ {...}, {...} ].")
+        return
+    for gi, g in enumerate(graficos, 1):
+        og = f"{onde} gráfico {gi}"
+        if not isinstance(g, dict):
+            c.erro(og, "cada gráfico tem que ser um objeto { ... }.")
+            continue
+        for k in g:
+            if k not in CAMPOS_GRAFICO:
+                c.aviso(og, f"campo \"{k}\" desconhecido no gráfico. Campos: {', '.join(sorted(CAMPOS_GRAFICO))}.")
+        nome = re.sub(r"[\s_]+", "-", norm(g.get("grafico")))
+        tipo = TIPOS_GRAFICO.get(nome)
+        if tipo is None:
+            c.aviso(og, f"grafico \"{g.get('grafico')}\" não existe e vai sair como \"barras\". Use: barras, barras-horizontais, linha, comparacao, meta ou rosca.")
+            tipo = "barras"
+        if not str(g.get("titulo") or "").strip():
+            c.aviso(og, "sem \"titulo\".")
+        c.texto(og + " titulo", g.get("titulo"), 70)
+        c.texto(og + " descricao", g.get("descricao"), 160)
+        cats = g.get("categorias")
+        if not isinstance(cats, list) or not cats:
+            c.erro(og, "falta \"categorias\" (a lista de rótulos: meses, turnos, planos...).")
+            continue
+        if len(cats) > 12:
+            c.aviso(og, f"{len(cats)} categorias. O gráfico fica legível até 12; agrupe ou mostre só as principais.")
+        series = g.get("series")
+        if series is None and isinstance(g.get("valores"), list):
+            series = [{"nome": g.get("titulo"), "valores": g.get("valores")}]
+        if not isinstance(series, list) or not series:
+            c.erro(og, "falta \"series\": [{ \"nome\": ..., \"valores\": [...] }].")
+            continue
+        esperado = {"comparacao": (2, 2), "meta": (1, 1), "rosca": (1, 1)}.get(tipo, (1, 3))
+        if not esperado[0] <= len(series) <= esperado[1]:
+            qtd = "exatamente 2 séries (antes e depois)" if tipo == "comparacao" else "1 série" if esperado[1] == 1 else "de 1 a 3 séries"
+            (c.erro if tipo == "comparacao" and len(series) < 2 else c.aviso)(og, f"\"{nome or tipo}\" usa {qtd}; vieram {len(series)}.")
+        todos = []
+        for si, s in enumerate(series, 1):
+            os_ = f"{og} série {si}"
+            if not isinstance(s, dict):
+                c.erro(os_, "tem que ser { \"nome\": ..., \"valores\": [...] }.")
+                continue
+            vals = s.get("valores")
+            if not isinstance(vals, list):
+                c.erro(os_, "falta \"valores\" (lista de números).")
+                continue
+            if len(vals) != len(cats):
+                c.erro(os_, f"tem {len(vals)} valores para {len(cats)} categorias. Tem que ser um valor por categoria (use null onde não houver).")
+            for vi, v in enumerate(vals, 1):
+                if v is None:
+                    continue
+                n = numero(v)
+                if n is None:
+                    c.erro(os_, f"valor {vi} (\"{v}\") não é número.")
+                else:
+                    todos.append(n)
+                    if n < 0 and tipo in ("barras", "horizontais", "rosca", "meta"):
+                        c.aviso(os_, f"valor {vi} é negativo; \"{nome or tipo}\" desenha só valores positivos. Para variação, use \"comparacao\" ou \"linha\".")
+            if len(series) > 1 and not str(s.get("nome") or "").strip():
+                c.aviso(os_, "sem \"nome\" (aparece na legenda).")
+        if todos and len(todos) < 2 and tipo != "meta":
+            c.aviso(og, "só um número: um gráfico não ajuda aqui. Deixe esse número em uma área \"numeros\".")
+        if tipo == "meta":
+            metas = g.get("metas")
+            if not isinstance(metas, list) or len(metas) != len(cats):
+                c.erro(og, "\"meta\" precisa de \"metas\" com um valor por categoria.")
+            elif any(numero(m) in (None, 0) for m in metas):
+                c.aviso(og, "alguma meta está vazia ou é zero: essa linha sai sem barra.")
+        if tipo == "rosca":
+            positivos = [n for n in todos if n > 0]
+            if len(positivos) > 5:
+                c.aviso(og, f"{len(positivos)} partes. A rosca mostra as 4 maiores e junta o resto em \"Outros\".")
+            if len(positivos) < 2:
+                c.aviso(og, "rosca com menos de 2 partes não diz nada; use outro gráfico ou um número.")
+        if g.get("situacoes") is not None:
+            sits = g.get("situacoes")
+            if tipo != "comparacao":
+                c.aviso(og, "\"situacoes\" só é usado em \"comparacao\".")
+            elif not isinstance(sits, list) or len(sits) != len(cats):
+                c.aviso(og, "\"situacoes\" precisa de um valor por categoria (\"bom\", \"ruim\", \"atencao\" ou \"neutro\").")
+        if g.get("melhor") is not None and norm(g.get("melhor")) not in ("maior", "menor"):
+            c.aviso(og, "\"melhor\" tem que ser \"maior\" ou \"menor\".")
+
+
 def conferir(d):
     c = Conferencia()
     if not isinstance(d, dict):
@@ -195,13 +311,20 @@ def conferir(d):
                 c.aviso(onde, f"a aba \"{aba}\" aparece mais de uma vez no menu.")
             abas.append(norm(aba))
         for k in a:
-            if k not in {"aba", "titulo", "descricao", "tipo", "itens", "texto"}:
+            if k not in {"aba", "titulo", "descricao", "tipo", "itens", "texto", "graficos"}:
                 c.aviso(onde, f"campo \"{k}\" desconhecido na área, o modelo ignora.")
 
         tipo = tipo_area(a.get("tipo"))
         if tipo is None:
             c.aviso(onde, f"tipo \"{a.get('tipo')}\" não existe e vai aparecer como \"lista\". Tipos: {', '.join(TIPOS)}.")
             tipo = "lista"
+        graficos = a.get("graficos")
+        if graficos is not None:
+            conferir_graficos(c, onde, graficos)
+        if tipo == "graficos":
+            if not isinstance(graficos, list) or not graficos:
+                c.aviso(onde, "área \"graficos\" sem a lista \"graficos\": ela não vai aparecer.")
+            continue
         if tipo == "texto":
             txt = a.get("texto")
             if not str(txt or "").strip():
@@ -210,7 +333,7 @@ def conferir(d):
             continue
         itens = a.get("itens")
         if not isinstance(itens, list) or not itens:
-            c.aviso(onde, "área sem itens: ela não vai aparecer.")
+            c.aviso(onde, "área sem itens: ela não vai aparecer." + (" Para uma área só de gráficos, use \"tipo\": \"graficos\"." if graficos else ""))
             continue
         altos = 0
         for i, it in enumerate(itens, 1):

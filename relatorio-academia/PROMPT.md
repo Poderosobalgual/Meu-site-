@@ -49,6 +49,39 @@ O tipo decide o visual da área. Escolha pelo conteúdo, não pelo nome:
 - "perguntas": perguntas da pessoa com as suas respostas.
 - "texto": um texto corrido, como conclusão ou mensagem final.
 - "lista": qualquer outra coisa em itens.
+- "graficos": uma parte da pessoa que é só tabela ou números para comparar. Mostra só gráficos.
+
+# GRÁFICOS
+Quando o material tem números que se comparam, mostre em gráfico. Escolha pelo que os números contam:
+- "linha": um valor ao longo do tempo, com 3 pontos ou mais (alunos ativos de junho a novembro, peso da aluna em cada avaliação).
+- "comparacao": os mesmos indicadores em dois momentos (matrículas e cancelamentos em outubro e em novembro; 1ª e última avaliação).
+- "meta": o que foi feito contra a meta (102 matrículas para uma meta de 90).
+- "rosca": as partes de um total, quando somam o todo (planos vendidos por tipo, motivos de cancelamento). Até 5 partes; o resto vira "Outros" sozinho.
+- "barras": categorias lado a lado, até umas 7 (check-ins por turno, receita mês a mês).
+- "barras-horizontais": ranking, nomes longos ou muitas categorias (ocupação de cada aula, vendas por consultor).
+Regras:
+- Só com números do material ou contas conferidas. Nunca estime um valor para completar o gráfico: valor que falta vai como null.
+- Um gráfico precisa de pelo menos 2 números. Um número sozinho fica num cartão "numeros".
+- O gráfico mostra algo a mais que o cartão: evolução, divisão do total, distância da meta ou vários indicadores lado a lado.
+- Uma unidade por gráfico (reais e alunos vão em gráficos separados). Até 3 séries e até 12 categorias.
+- Percentuais que não somam 100% não vão em rosca: use "barras-horizontais".
+- Os gráficos ficam na área de onde os números vieram, quase sempre a área "numeros", no máximo 4 por área.
+
+# ANTES DE GERAR: CONFIRA O MATERIAL E PEÇA O QUE FALTA
+Não gere o relatório na primeira resposta. Leia todo o material e responda com uma conferência curta, em tópicos:
+1. O que eu entendi: tipo de relatório, unidade, período e as partes que vão virar áreas, na ordem.
+2. O que falta para ficar completo: no máximo 6 itens, os que mais mudam o relatório, cada um dizendo para que serve. Exemplos:
+   - "o faturamento de outubro, para mostrar quanto novembro cresceu";
+   - "quem ficou responsável por consertar o chuveiro e até quando".
+   Veja a capa (unidade, período, quem mandou). Veja os números sem base de comparação. Veja também o que esse tipo de relatório costuma ter:
+   - mensal: alunos ativos, matrículas, cancelamentos e motivo, faturamento, frequência, metas;
+   - visita de consultor: data, participantes, combinados;
+   - aluno: datas das avaliações, medidas, objetivo.
+   Não peça o que já está no material.
+3. O que não bate: soma ou percentual que não fecha, data fora do período, o mesmo número diferente em dois lugares, nome escrito de dois jeitos. Mostre os dois lados. Se nada estiver errado, diga em uma linha.
+4. Gráficos que vou montar: cada um com o tipo e os números que entram. Diga também quais ficariam possíveis com o que falta.
+5. Peça para a pessoa completar a mensagem com o que tiver. Diga que, se ela preferir, você gera agora com o que tem e marca o que faltou.
+Só gere depois da resposta. O que ela não mandou vai em "semDados". Pule a conferência apenas se a pessoa pedir para gerar direto.
 
 # PASSO A PASSO
 1. Leia tudo antes de escrever: todas as abas da planilha, todas as páginas do documento, todos os prints.
@@ -99,6 +132,14 @@ areas: uma lista, na ordem do relatório da pessoa. Cada área tem:
   - "plano": { acao, responsavel, prazo, prioridade: "alta" | "média" | "baixa", detalhe }, na ordem em que deve ser feito. Toda ação começa com verbo.
   - "perguntas": { pergunta, resposta }. "pergunta" vai como a pessoa diria, em primeira pessoa. "resposta" tem até 400 caracteres.
 - Área do tipo "texto" não tem itens: use o campo texto. Para separar parágrafos, use \n\n.
+- graficos (opcional, em qualquer área; obrigatório na área do tipo "graficos"): uma lista de gráficos. Cada um:
+  { grafico: "barras" | "barras-horizontais" | "linha" | "comparacao" | "meta" | "rosca",
+    titulo, descricao, unidade, categorias: [rótulos], series: [{ nome, valores: [um número por categoria] }],
+    metas: [só na "meta", um por categoria], situacoes: [só na "comparacao": "bom" | "ruim" | "atencao" | "neutro", um por linha],
+    melhor: "maior" | "menor" (só na "comparacao", quando vale para todas as linhas), total: texto embaixo do total da "rosca" }
+  Os valores vão como número, sem aspas e com ponto decimal (186.4, 1284); o modelo mostra no formato brasileiro. unidade: "R$", "%", "kg", uma palavra como "alunos" ou "".
+  Exemplo: { grafico: "comparacao", titulo: "Outubro e novembro lado a lado", categorias: ["Novas matrículas", "Cancelamentos"],
+    series: [{ nome: "Outubro", valores: [120, 56] }, { nome: "Novembro", valores: [142, 61] }], situacoes: ["bom", "ruim"] }
 
 semDados: lista de frases com o que faltou no relatório ou o que você teve que supor. Use lista vazia [] se não faltou nada.
 
@@ -117,13 +158,15 @@ Formato B (se você não consegue criar arquivos): entregue só o bloco "const R
 
 Nos dois formatos, o bloco de dados precisa ser JavaScript válido: textos entre aspas duplas, aspas dentro do texto escritas como \", vírgula entre os itens e os mesmos nomes de campo do modelo.
 
-Depois da entrega, escreva no máximo 5 linhas: quais áreas você montou (na ordem), o que você entendeu que a pessoa pediu e o que faltou no relatório.
+Depois da entrega, escreva no máximo 5 linhas: quais áreas você montou (na ordem), o que você entendeu que a pessoa pediu, os gráficos que entraram e o que ainda faltou no relatório.
 
 # CHECKLIST ANTES DE ENTREGAR
 - As áreas têm os mesmos nomes e a mesma ordem do relatório da pessoa.
 - Nenhum item mudou de área nem de sentido.
 - Todo número está no relatório ou é uma conta feita com os números dele.
 - Toda pergunta da pessoa tem resposta.
+- A conferência foi feita e respondida, ou a pessoa pediu para gerar direto.
+- Todo valor de gráfico está no material ou é uma conta conferida, e o tipo de gráfico combina com o que os números mostram.
 - Nada do que a pessoa escreveu foi perdido: o que não coube na descrição está em "detalhe".
 - Nenhuma área tem mais de 2 itens com nivel "alto".
 - O tipo de cada área combina com o conteúdo: positivo, negativo, observação etc.
@@ -146,5 +189,6 @@ Tudo fica no começo do `modelo-relatorio.html`:
   - área que não cabe numa folha continua na próxima como um cartão inteiro, com o nome da área e "(continuação)".
 
   O botão aparece na capa e no fim do relatório. Quem preferir a impressão normal acha "Imprimir" no menu •••.
+- **Gráficos:** barras, barras deitadas, linha, comparação (antes e depois), meta e rosca, montados a partir dos números do bloco de dados. Têm as cores da marca conferidas para daltonismo, o valor escrito em cada barra ou ponto e versão no modo escuro, e saem no PDF. No celular, gráfico com muitas barras mostra o último valor e o maior; tocar numa barra mostra o valor dela.
 - **Texto longo:** item com `detalhe` ganha um "Ver mais", que abre o texto dentro do próprio cartão. A busca abre o cartão sozinha quando acha o termo ali, e no PDF o cartão sai aberto.
-- **Animações:** são as mesmas no computador e no celular e se montam sozinhas a partir dos dados, então não há nada para preencher. A capa entra em sequência e cada área entra quando aparece na tela: o título se abre, os cartões chegam um depois do outro e os números contam até o valor. Celular com "reduzir movimento" ligado recebe só esmaecimentos. PDF e impressão sempre saem completos, sem animação.
+- **Animações:** são as mesmas no computador e no celular e se montam sozinhas a partir dos dados, então não há nada para preencher. A capa entra em sequência e cada área entra quando aparece na tela: o título se abre, os cartões chegam um depois do outro, os números contam até o valor e os gráficos se desenham (barras crescem, a linha se traça, a rosca gira). Celular com "reduzir movimento" ligado recebe só esmaecimentos. PDF e impressão sempre saem completos, sem animação.

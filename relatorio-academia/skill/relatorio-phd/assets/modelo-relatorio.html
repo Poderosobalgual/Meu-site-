@@ -35,6 +35,8 @@
     --fundo:#f3f6fb; --superficie:#ffffff; --superficie-2:#f4f7fc; --linha:#e1e8f2; --linha-forte:#cbd5e5;
     --texto:#0f2343; --sub:#4f607d; --azul-texto:#2c4b77; --pilula:#2c4b77; --brilho: rgb(var(--azul) / .12);
     --esq-1:#e7ecf5; --esq-2:#f7f9fc;
+    /* cores dos gráficos (conferidas para daltonismo; o 1º é o azul usado quando há uma série só) */
+    --g1:#2f6fd0; --g2:#f2a600; --g3:#00b894; --g4:#f47230; --g5:#6a4ce2; --g-antes:#b7c3d6; --g-trilho:#e6ecf5;
     /* cores de situação — sempre junto com ícone e texto */
     --bom:#15804b; --ruim:#c9283c; --atencao:#946000;
     --sombra-area: 0 1px 2px rgb(15 35 67 / .04), 0 14px 34px rgb(15 35 67 / .07);
@@ -45,6 +47,7 @@
     --fundo:#0a1527; --superficie:#101f3a; --superficie-2:#16294a; --linha:#22385f; --linha-forte:#30497a;
     --texto:#eaf1ff; --sub:#a9bad8; --azul-texto:#a4c0f0; --pilula:#3b64a3; --brilho: rgb(var(--azul) / .45);
     --esq-1:#1a2e52; --esq-2:#25406d;
+    --g1:#338ced; --g2:#d28e05; --g3:#00a888; --g4:#e76624; --g5:#9887ef; --g-antes:#4a6390; --g-trilho:#1d3358;
     --bom:#3ccf86; --ruim:#ff6b7a; --atencao:#f5b53d;
     --sombra-area: 0 18px 40px rgb(0 0 0 / .3);
     --sombra: 0 18px 40px rgb(0 0 0 / .45);
@@ -273,6 +276,78 @@
   .aviso{position:fixed;left:50%;bottom:24px;z-index:50;width:max-content;max-width:calc(100vw - 32px);text-align:center;padding:10px 16px;border-radius:12px;background:var(--texto);color:var(--fundo);font-weight:600;font-size:14px;opacity:0;transform:translate(-50%,16px);transition:.25s;pointer-events:none}
   .aviso.on{opacity:1;transform:translate(-50%,0)}
 
+
+  /* ================= GRÁFICOS (montados a partir dos números do relatório) ================= */
+  .graficos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:16px;margin-top:16px}
+  .area-topo + .graficos{margin-top:0}
+  .grafico{margin:0;padding:20px 22px 18px;border-radius:var(--raio-bloco);background:var(--superficie-2);border:1px solid var(--linha);min-width:0}
+  .grafico.largo{grid-column:1 / -1}
+  .grafico figcaption h3{margin:0;font:700 17px/1.3 var(--fonte-texto)}
+  .grafico figcaption p{margin:4px 0 0;font-size:14px;color:var(--sub)}
+  .g-legenda{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;font-weight:600;color:var(--sub)}
+  .g-legenda li{display:flex;align-items:center;gap:7px}
+  .g-legenda i{width:12px;height:12px;border-radius:4px;flex:none}
+  .g-corpo{margin-top:16px}
+  .g-valor{font:700 13px/1.2 var(--fonte-texto);color:var(--texto);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .g-cat{font-size:12.5px;line-height:1.25;color:var(--sub);text-align:center;overflow-wrap:anywhere}
+  /* barras em pé */
+  .g-colunas{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;align-items:end}
+  .g-col{display:grid;grid-template-rows:200px auto;gap:8px;min-width:0}
+  .g-pilha{display:flex;align-items:flex-end;justify-content:center;gap:2px;border-bottom:1px solid var(--linha-forte)}
+  .g-barra{position:relative;flex:0 1 44px;min-height:2px;border-radius:4px 4px 0 0;transform-origin:bottom}
+  .g-barra .g-valor{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%)}
+  .g-colunas.series-2 .g-valor,.g-colunas.series-3 .g-valor{font-size:11px}
+  /* barras deitadas, comparação e meta */
+  .g-linhas{display:grid;gap:14px}
+  .g-linha-h{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:4px 14px;align-items:center}
+  .g-linha-h > .g-nome{font-size:14px;font-weight:600;line-height:1.3}
+  .g-trilhas{display:grid;gap:3px}
+  .g-trilha{display:flex;align-items:center;gap:8px;min-width:0}
+  .g-fill{display:block;height:14px;min-width:2px;border-radius:0 4px 4px 0;transform-origin:left;flex:none}
+  .g-cmp{display:grid;gap:6px}
+  .g-cmp-topo{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .g-cmp-topo .g-nome{font-size:14px;font-weight:600}
+  .g-cmp-vals{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
+  .g-cmp-vals b{color:var(--texto)}
+  .g-meta-barra{position:relative;height:16px;border-radius:99px;background:var(--g-trilho);overflow:hidden}
+  .g-meta-barra .g-fill{height:100%;border-radius:99px}
+  .g-meta-barra .g-fill.batida{background:var(--bom)!important}
+  /* linha */
+  .g-plot{position:relative;height:210px;margin:26px 22px 0}
+  .g-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .g-ponto{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;border:2px solid var(--superficie-2);box-sizing:border-box}
+  .g-plot .g-valor{position:absolute;transform:translate(-50%,calc(-100% - 9px))}
+  .g-eixo-x{position:relative;height:36px;margin:10px 22px 0;border-top:1px solid var(--linha-forte)}
+  .g-eixo-x .g-cat{position:absolute;top:8px;width:max-content;max-width:92px;transform:translateX(-50%)}
+  .g-eixo-x .g-cat:first-child{transform:translateX(-14%)}
+  .g-eixo-x .g-cat:last-child{transform:translateX(-86%)}
+  /* rosca */
+  .g-rosca{display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1fr);gap:22px;align-items:center}
+  .g-rosca-arte{position:relative;aspect-ratio:1}
+  .g-rosca-arte svg{width:100%;height:100%;display:block}
+  .g-centro{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+  .g-centro b{font:800 30px/1 var(--fonte-titulo)}
+  .g-centro span{font-size:12.5px;color:var(--sub)}
+  .g-partes{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+  .g-partes li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+  .g-partes i{width:12px;height:12px;border-radius:4px}
+  .g-partes span{min-width:0;overflow-wrap:anywhere}
+  @media (max-width:560px){
+    .g-rosca{grid-template-columns:1fr;gap:18px}
+    .g-rosca-arte{width:min(210px,70%);margin:0 auto}
+    .grafico{padding:18px 16px 16px}
+    .g-colunas.muitas .g-valor.extra{display:none}
+    .g-colunas.muitas .g-barra.mostra .g-valor.extra{display:block;z-index:1;padding:2px 6px;border-radius:6px;background:var(--superficie)}
+    .g-colunas.muitas .g-col:last-child .g-valor{left:auto;right:0;transform:none}
+    .g-colunas.muitas .g-col:first-child .g-valor{left:0;transform:none}
+  }
+  .g-partes b{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .g-partes small{color:var(--sub);font-size:12.5px;margin-left:6px}
+  @keyframes cresce-y{from{transform:scaleY(0)}}
+  @keyframes cresce-x{from{transform:scaleX(0)}}
+  @keyframes revela-x{from{clip-path:inset(-20px 100% -20px -20px)}to{clip-path:inset(-20px -20px -20px -20px)}}
+  @keyframes gira{from{transform:rotate(-120deg) scale(.7);opacity:0}}
+
   /* ================= ENTRADAS (iguais no PC e no celular) ================= */
   @keyframes aparece{from{opacity:0}}
   @keyframes sobe{from{opacity:0;transform:translateY(18px)}}
@@ -299,6 +374,11 @@
   .visto:not(.entrou) .area-topo h2{animation:cortina .75s cubic-bezier(.6,0,.2,1) .06s backwards}
   .visto:not(.entrou) :is(.area-topo p,.conta){animation:aparece .5s ease-out .3s backwards}
   .visto:not(.entrou) .item:not(.kpi){animation:sobe .55s cubic-bezier(.2,.8,.2,1) calc(.18s + var(--i, 0) * 60ms) backwards}
+  .visto:not(.entrou) .g-barra{animation:cresce-y .75s cubic-bezier(.2,.8,.2,1) calc(.35s + var(--i, 0) * 60ms + var(--j, 0) * 45ms) backwards}
+  .visto:not(.entrou) .g-fill{animation:cresce-x .8s cubic-bezier(.2,.8,.2,1) calc(.35s + var(--i, 0) * 60ms + var(--j, 0) * 45ms) backwards}
+  .visto:not(.entrou) .g-plot{animation:revela-x 1.2s cubic-bezier(.6,0,.2,1) calc(.3s + var(--i, 0) * 60ms) backwards}
+  .visto:not(.entrou) .g-rosca-arte svg{animation:gira .9s cubic-bezier(.2,.9,.3,1.1) calc(.3s + var(--i, 0) * 60ms) backwards}
+  .visto:not(.entrou) :is(.g-valor,.g-centro,.g-partes){animation:aparece .5s ease-out calc(.9s + var(--i, 0) * 60ms) backwards}
   .visto:not(.entrou) .linha-tempo::before{transform-origin:top;animation:desenha 1.1s cubic-bezier(.6,0,.2,1) .15s backwards}
   .visto:not(.entrou) :is(.lt-ponto,.passo-n){animation:pinga .45s cubic-bezier(.2,.9,.3,1.5) calc(.32s + var(--i, 0) * 60ms) backwards}
   .confirmar.visto:not(.entrou){animation:sobe .6s cubic-bezier(.2,.8,.2,1) backwards}
@@ -354,6 +434,7 @@
     .hero :is(.tipo,h1,.sobre,.meta,.resumo,.bp,.ima),.hero-logo,.hero-slogan,.confirmar.visto:not(.entrou),
     .visto:not(.entrou) :is(.selo,.area-topo h2,.area-topo p,.conta,.item,.lt-ponto,.passo-n){animation-name:aparece!important}
     .visto:not(.entrou) .linha-tempo::before{animation:none}
+    .visto:not(.entrou) :is(.g-barra,.g-fill,.g-plot,.g-rosca-arte svg){animation-name:aparece!important}
     .pulsa{animation-name:pulsar-cor}
     .menu,.menu.aberto{transform:none!important}
     .busca,.lupa,.bp{transition-duration:.01ms!important}
@@ -373,7 +454,7 @@
     .item.apagado{opacity:1}
     .item.achado{background-color:var(--superficie-2)!important}
     .area-topo{break-after:avoid}
-    .bloco,.kpi,.passo,.pergunta-bloco,.linha-tempo li,.confirmar{break-inside:avoid}
+    .bloco,.kpi,.passo,.pergunta-bloco,.linha-tempo li,.confirmar,.grafico{break-inside:avoid}
     .confirmar:not(.ok){display:none}
     .confirmar.ok p,.confirmar .bp,.ver-mais,.veu{display:none!important}
     .mais{grid-template-rows:1fr!important}
@@ -436,7 +517,9 @@
    A IA troca SÓ o que está entre INÍCIO e FIM. O resto do arquivo não muda.
    As áreas seguem o relatório que a pessoa mandou: mesmos nomes, mesma ordem.
    Tipos de área: "numeros", "linha-do-tempo", "positivo", "negativo",
-   "observacao", "lista", "perguntas", "plano", "texto".
+   "observacao", "lista", "perguntas", "plano", "texto", "graficos".
+   Qualquer área pode ter "graficos": [...] (só com números que vieram no material).
+   Gráficos: "barras", "barras-horizontais", "linha", "comparacao", "meta", "rosca".
    Item com texto longo: a "descricao" fica curta e o resto vai em "detalhe",
    que abre no "Ver mais" do próprio cartão e sai inteiro no PDF.
    ===================================================================== */
@@ -458,6 +541,15 @@ const RELATORIO = {
         { nome: "Frequência média", valor: "2,7",          unidade: "treinos/sem", variacao: "-0,2",   comparacao: "vs. outubro", situacao: "ruim", detalhe: "" },
         { nome: "Faturamento",      valor: "R$ 186,4 mil", unidade: "",            variacao: "+4,8%",  comparacao: "vs. outubro", situacao: "bom",  detalhe: "" },
         { nome: "Satisfação (NPS)", valor: "68",           unidade: "",            variacao: "+5 pts", comparacao: "vs. outubro", situacao: "bom",  detalhe: "Pesquisa respondida por 212 alunos." }
+      ],
+      graficos: [
+        { grafico: "comparacao", titulo: "Outubro e novembro lado a lado", descricao: "",
+          categorias: ["Novas matrículas", "Cancelamentos", "Satisfação (NPS)"],
+          series: [{ nome: "Outubro", valores: [120, 56, 63] }, { nome: "Novembro", valores: [142, 61, 68] }],
+          situacoes: ["bom", "ruim", "bom"] },
+        { grafico: "rosca", titulo: "Quem cancelou", descricao: "Tempo de casa de quem saiu.", total: "cancelamentos",
+          categorias: ["Menos de 90 dias", "90 dias ou mais"],
+          series: [{ nome: "Cancelamentos", valores: [43, 18] }] }
       ]
     },
     {
@@ -584,7 +676,8 @@ const SVG = {
   lista: '<path d="M9.5 6h10"/><path d="M9.5 12h10"/><path d="M9.5 18h10"/><path d="M4.5 6h.01"/><path d="M4.5 12h.01"/><path d="M4.5 18h.01"/>',
   perguntas: '<path d="M4.5 5h15v10.5H10l-5.5 4.5z"/>',
   plano: '<path d="M5.5 21V4"/><path d="M5.5 4.5h12l-2.5 4 2.5 4h-12"/>',
-  texto: '<path d="M5 7h14"/><path d="M5 12h14"/><path d="M5 17h9"/>'
+  texto: '<path d="M5 7h14"/><path d="M5 12h14"/><path d="M5 17h9"/>',
+  graficos: '<path d="M4.5 19.5h15"/><path d="M4.5 15l4.5-4.5 3.5 3 6.5-7"/>'
 };
 function icone(nome) {
   const s = el('span', 'ico');
@@ -672,6 +765,7 @@ function tipoArea(t) {
   if (/^(pergunta|pedido)/.test(n)) return 'perguntas';
   if (/^(plano|proxim|acao|acoes)/.test(n)) return 'plano';
   if (/^texto/.test(n)) return 'texto';
+  if (/^grafic/.test(n)) return 'graficos';
   return 'lista';
 }
 
@@ -741,11 +835,12 @@ function topoArea(sec, a, tipo, total) {
   tit.append(el('h2', null, a.titulo || a.aba || 'Sem título'));
   if (txt(a.descricao)) tit.append(el('p', null, a.descricao));
   topo.append(selo, tit);
-  if (total > 1 && tipo !== 'texto' && tipo !== 'numeros') topo.append(el('span', 'conta', `${total} ${tipo === 'plano' ? 'passos' : tipo === 'perguntas' ? 'perguntas' : 'itens'}`));
+  if (total > 1 && !['texto', 'numeros', 'graficos'].includes(tipo)) topo.append(el('span', 'conta', `${total} ${tipo === 'plano' ? 'passos' : tipo === 'perguntas' ? 'perguntas' : 'itens'}`));
   sec.append(topo);
 }
 
 const RENDER = {
+  graficos() { return 0; }, // só os gráficos da área
   numeros(a, sec) {
     const itens = itensDe(a).filter(k => txt(k.nome) || txt(k.valor));
     const grade = el('div', 'kpis');
@@ -865,6 +960,299 @@ const RENDER = {
   }
 };
 
+/* ---------- gráficos (só com os números que vieram no material) ---------- */
+const TIPOS_GRAFICO = {
+  barras: 'barras', colunas: 'barras', 'barras-verticais': 'barras',
+  'barras-horizontais': 'horizontais', horizontais: 'horizontais', ranking: 'horizontais',
+  linha: 'linha', linhas: 'linha', evolucao: 'linha', tendencia: 'linha',
+  comparacao: 'comparacao', 'antes-depois': 'comparacao', 'antes-e-depois': 'comparacao',
+  meta: 'meta', metas: 'meta', progresso: 'meta',
+  rosca: 'rosca', pizza: 'rosca', donut: 'rosca', divisao: 'rosca'
+};
+const COR_SERIE = n => `var(--g${(n % 5) + 1})`;
+const numero = v => {
+  if (typeof v === 'number') return Number.isFinite(v) ? v : null;
+  const s = txt(v).replace(/[^\d,.\-−]/g, '').replace('−', '-');
+  if (!s) return null;
+  const limpo = /,\d{1,2}$/.test(s) || (s.includes(',') && !s.includes('.')) ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  const n = parseFloat(limpo);
+  return Number.isFinite(n) ? n : null;
+};
+function formatar(v, unidade, curto) {
+  if (v == null) return '–';
+  const u = txt(unidade);
+  const abs = Math.abs(v);
+  let corpo, suf = '';
+  if (curto && abs >= 1e6) { corpo = v / 1e6; suf = ' mi'; }
+  else if (curto && abs >= 1e4) { corpo = v / 1e3; suf = ' mil'; }
+  else corpo = v;
+  const casas = Math.abs(corpo) < 10 && corpo % 1 ? 2 : 1;
+  const s = corpo.toLocaleString('pt-BR', { maximumFractionDigits: casas }) + suf;
+  if (/^r\$$/i.test(u)) return 'R$ ' + s;
+  if (u === '%') return s + '%';
+  if (u && u.length <= 3) return s + ' ' + u;
+  return s;
+}
+function lerGrafico(g) {
+  if (!g || typeof g !== 'object') return null;
+  const tipo = TIPOS_GRAFICO[norm(g.grafico || g.tipo).replace(/[\s_]+/g, '-')] || 'barras';
+  const categorias = lista(g.categorias).map(txt);
+  let series = lista(g.series).filter(s => s && typeof s === 'object');
+  if (!series.length && Array.isArray(g.valores)) series = [{ nome: g.titulo, valores: g.valores }];
+  series = series.map(s => ({ nome: txt(s.nome), valores: categorias.map((_, i) => numero((s.valores || [])[i])) }));
+  if (!categorias.length || !series.length) return null;
+  if (!series.some(s => s.valores.some(v => v != null))) return null;
+  return { ...g, tipo, categorias, series, unidade: txt(g.unidade) };
+}
+function legenda(itens) {
+  const ul = el('ul', 'g-legenda');
+  ul.setAttribute('aria-hidden', 'true');
+  itens.forEach(([nome, cor]) => { const li = el('li'); const i = el('i'); i.style.background = cor; li.append(i, document.createTextNode(nome)); ul.append(li); });
+  return ul;
+}
+function tabelaLeitor(g, cab, linhas) {
+  const t = el('table', 'sr');
+  const tr = el('tr');
+  cab.forEach(c => tr.append(el('th', null, c)));
+  t.append(tr);
+  linhas.forEach(l => { const r = el('tr'); l.forEach(c => r.append(el('td', null, c))); t.append(r); });
+  return t;
+}
+function valorEm(v, g) { return formatar(v, g.unidade, true); }
+const MONTA_GRAFICO = {
+  barras(g, caixa) {
+    const todos = g.series.flatMap(s => s.valores).filter(v => v != null);
+    const max = Math.max(...todos, 0) || 1;
+    const grade = el('div', 'g-colunas series-' + g.series.length);
+    grade.style.setProperty('--n', g.categorias.length);
+    if (g.categorias.length * g.series.length > 8) grade.classList.add('muitas');
+    // em tela estreita, com muitas barras, ficam só o último valor e o maior de cada série
+    const chaves = g.series.map(s => { const ok = s.valores.map((v, i) => (v == null ? -1 : i)).filter(i => i >= 0); return new Set([ok[ok.length - 1], ok.reduce((a, b) => (s.valores[b] > s.valores[a] ? b : a), ok[0])]); });
+    g.categorias.forEach((c, i) => {
+      const col = el('div', 'g-col');
+      const pilha = el('div', 'g-pilha');
+      g.series.forEach((s, k) => {
+        const v = s.valores[i];
+        const b = el('span', 'g-barra');
+        b.style.height = (v == null ? 0 : Math.max(0, v) / max * 100) + '%';
+        b.style.background = COR_SERIE(k);
+        b.style.setProperty('--j', Math.min(i, 8));
+        b.addEventListener('click', () => { const ja = b.classList.contains('mostra'); $$('.g-barra.mostra', grade).forEach(x => x.classList.remove('mostra')); b.classList.toggle('mostra', !ja); });
+        b.title = `${c}${s.nome && g.series.length > 1 ? ' – ' + s.nome : ''}: ${formatar(v, g.unidade)}`;
+        if (v != null) b.append(el('span', 'g-valor' + (chaves[k].has(i) ? '' : ' extra'), valorEm(v, g)));
+        pilha.append(b);
+      });
+      col.append(pilha, el('span', 'g-cat', c));
+      grade.append(col);
+    });
+    caixa.append(grade);
+  },
+  horizontais(g, caixa) {
+    const todos = g.series.flatMap(s => s.valores).filter(v => v != null);
+    const max = Math.max(...todos, 0) || 1;
+    const linhas = el('div', 'g-linhas');
+    g.categorias.forEach((c, i) => {
+      const lin = el('div', 'g-linha-h');
+      const tr = el('div', 'g-trilhas');
+      g.series.forEach((s, k) => {
+        const v = s.valores[i];
+        const t = el('div', 'g-trilha');
+        const f = el('span', 'g-fill');
+        f.style.width = `calc((100% - 74px) * ${v == null ? 0 : Math.max(0, v) / max})`;
+        f.style.background = COR_SERIE(k);
+        f.style.setProperty('--j', Math.min(i, 8));
+        t.title = `${c}${s.nome && g.series.length > 1 ? ' – ' + s.nome : ''}: ${formatar(v, g.unidade)}`;
+        t.append(f, el('span', 'g-valor', valorEm(v, g)));
+        tr.append(t);
+      });
+      lin.append(el('span', 'g-nome', c), tr);
+      linhas.append(lin);
+    });
+    caixa.append(linhas);
+  },
+  linha(g, caixa) {
+    const n = g.categorias.length;
+    const todos = g.series.flatMap(s => s.valores).filter(v => v != null);
+    const lo = Math.min(...todos), hi = Math.max(...todos);
+    const folga = (hi - lo) * 0.18 || Math.abs(hi) * 0.2 || 1;
+    const min = lo >= 0 && lo - folga < 0 ? 0 : lo - folga, max = hi + folga;
+    const X = i => (n === 1 ? 50 : (i / (n - 1)) * 100);
+    const Y = v => 100 - ((v - min) / (max - min)) * 100;
+    const plot = el('div', 'g-plot');
+    g.series.forEach((s, k) => {
+      const pts = s.valores.map((v, i) => (v == null ? null : [X(i), Y(v)])).filter(Boolean);
+      const cor = COR_SERIE(k);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 100 100');
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.style.color = cor;
+      svg.innerHTML = `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+      plot.append(svg);
+      // rótulos: todos quando são poucos; senão primeiro, último, menor e maior
+      const vals = s.valores;
+      const comValor = vals.map((v, i) => (v == null ? -1 : i)).filter(i => i >= 0);
+      const iMin = comValor.reduce((a, b) => (vals[b] < vals[a] ? b : a), comValor[0]);
+      const iMax = comValor.reduce((a, b) => (vals[b] > vals[a] ? b : a), comValor[0]);
+      const marcar = g.series.length > 1 ? new Set([comValor[comValor.length - 1]]) : n <= 8 ? new Set(comValor) : new Set([comValor[0], comValor[comValor.length - 1], iMin, iMax]);
+      vals.forEach((v, i) => {
+        if (v == null) return;
+        const p = el('span', 'g-ponto');
+        p.style.left = X(i) + '%'; p.style.top = Y(v) + '%'; p.style.background = cor;
+        p.title = `${g.categorias[i]}${s.nome && g.series.length > 1 ? ' – ' + s.nome : ''}: ${formatar(v, g.unidade)}`;
+        plot.append(p);
+        if (marcar.has(i)) {
+          const r = el('span', 'g-valor', valorEm(v, g));
+          r.style.left = X(i) + '%'; r.style.top = Y(v) + '%';
+          if (n > 1 && i === 0) r.style.transform = 'translate(-12%,calc(-100% - 9px))';
+          if (n > 1 && i === n - 1) r.style.transform = 'translate(-88%,calc(-100% - 9px))';
+          plot.append(r);
+        }
+      });
+    });
+    const eixo = el('div', 'g-eixo-x');
+    eixo.style.setProperty('--n', n);
+    const passo = Math.ceil(n / 7);
+    g.categorias.forEach((c, i) => {
+      const r = el('span', 'g-cat', i % passo === 0 || i === n - 1 ? c : '');
+      r.style.left = X(i) + '%';
+      eixo.append(r);
+    });
+    caixa.append(plot, eixo);
+  },
+  comparacao(g, caixa) {
+    const [a, b] = g.series;
+    const linhas = el('div', 'g-linhas');
+    const melhor = norm(g.melhor);
+    g.categorias.forEach((c, i) => {
+      const va = a.valores[i], vb = b ? b.valores[i] : null;
+      const max = Math.max(va || 0, vb || 0) || 1;
+      const lin = el('div', 'g-cmp');
+      const topo = el('div', 'g-cmp-topo');
+      const vals = el('span', 'g-cmp-vals');
+      vals.append(document.createTextNode(formatar(va, g.unidade, true) + ' → '), el('b', null, formatar(vb, g.unidade, true)));
+      if (va != null && vb != null) {
+        const d = vb - va;
+        const texto = g.unidade === '%' ? `${d > 0 ? '+' : ''}${d.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} pts`
+          : va ? `${d > 0 ? '+' : ''}${(d / Math.abs(va) * 100).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%` : formatar(d, g.unidade, true);
+        const sit = norm((lista(g.situacoes)[i]) || '');
+        const tipoChip = /^bo|^posit/.test(sit) ? 'bom' : /^ru|^negat/.test(sit) ? 'ruim' : /^aten/.test(sit) ? 'atencao'
+          : !d || !melhor ? 'neutro' : (d > 0) === melhor.startsWith('maior') ? 'bom' : 'ruim';
+        vals.append(chip(texto, tipoChip, d > 0 ? 'sobe' : d < 0 ? 'desce' : 'igual'));
+      }
+      topo.append(el('span', 'g-nome', c), vals);
+      const tr = el('div', 'g-trilhas');
+      [[va, 'var(--g-antes)', a.nome], [vb, 'var(--g1)', b && b.nome]].forEach(([v, cor, nome], k) => {
+        const t = el('div', 'g-trilha');
+        const f = el('span', 'g-fill');
+        f.style.width = `calc(100% * ${v == null ? 0 : Math.max(0, v) / max})`;
+        f.style.background = cor;
+        f.style.setProperty('--j', Math.min(i, 8) + k);
+        t.title = `${c} – ${nome || (k ? 'depois' : 'antes')}: ${formatar(v, g.unidade)}`;
+        t.append(f);
+        tr.append(t);
+      });
+      lin.append(topo, tr);
+      linhas.append(lin);
+    });
+    caixa.append(linhas);
+  },
+  meta(g, caixa) {
+    const s = g.series[0];
+    const metas = lista(g.metas).map(numero);
+    const linhas = el('div', 'g-linhas');
+    g.categorias.forEach((c, i) => {
+      const v = s.valores[i], m = metas[i];
+      const lin = el('div', 'g-cmp');
+      const topo = el('div', 'g-cmp-topo');
+      const vals = el('span', 'g-cmp-vals');
+      const fill = el('span', 'g-fill');
+      fill.style.background = 'var(--g1)';
+      fill.style.setProperty('--j', Math.min(i, 8));
+      if (m) {
+        const p = (v || 0) / m;
+        vals.append(el('b', null, formatar(v, g.unidade, true)), document.createTextNode(' de ' + formatar(m, g.unidade, true)));
+        if (p >= 1) { vals.append(chip('Meta batida', 'bom', 'check')); fill.classList.add('batida'); }
+        else vals.append(chip(Math.round(p * 100) + '% da meta', 'neutro'));
+        fill.style.width = Math.min(1, Math.max(0, p)) * 100 + '%';
+      } else {
+        vals.append(el('b', null, formatar(v, g.unidade, true)));
+        fill.style.width = '0%';
+      }
+      topo.append(el('span', 'g-nome', c), vals);
+      const barra = el('div', 'g-meta-barra');
+      barra.title = `${c}: ${formatar(v, g.unidade)}${m ? ' de ' + formatar(m, g.unidade) : ''}`;
+      barra.append(fill);
+      lin.append(topo, barra);
+      linhas.append(lin);
+    });
+    caixa.append(linhas);
+  },
+  rosca(g, caixa) {
+    let partes = g.categorias.map((c, i) => [c, Math.max(0, g.series[0].valores[i] || 0)]).filter(p => p[1] > 0).sort((x, y) => y[1] - x[1]);
+    if (partes.length > 5) partes = [...partes.slice(0, 4), ['Outros', partes.slice(4).reduce((t, p) => t + p[1], 0)]];
+    const total = partes.reduce((t, p) => t + p[1], 0) || 1;
+    const box = el('div', 'g-rosca');
+    const arte = el('div', 'g-rosca-arte');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 42 42');
+    svg.setAttribute('aria-hidden', 'true');
+    let feito = 0, html = '';
+    const gap = partes.length > 1 ? 0.8 : 0;
+    partes.forEach(([, v], k) => {
+      const p = v / total * 100;
+      html += `<g style="color:${COR_SERIE(k)}"><circle cx="21" cy="21" r="15.915" fill="none" stroke="currentColor" stroke-width="6.2" stroke-dasharray="${Math.max(0.01, p - gap)} ${100 - Math.max(0.01, p - gap)}" stroke-dashoffset="${25 - feito}"/></g>`;
+      feito += p;
+    });
+    svg.innerHTML = html;
+    const centro = el('div', 'g-centro');
+    centro.append(el('b', null, formatar(total, g.unidade, true)), el('span', null, txt(g.total) || 'no total'));
+    arte.append(svg, centro);
+    const ul = el('ul', 'g-partes');
+    partes.forEach(([nome, v], k) => {
+      const li = el('li');
+      const i = el('i'); i.style.background = COR_SERIE(k);
+      const val = el('b', null, formatar(v, g.unidade, true));
+      val.append(el('small', null, Math.round(v / total * 100) + '%'));
+      li.append(i, el('span', null, nome), val);
+      ul.append(li);
+    });
+    box.append(arte, ul);
+    caixa.append(box);
+  }
+};
+function montarGrafico(bruto) {
+  const g = lerGrafico(bruto);
+  if (!g) return null;
+  if (g.tipo === 'comparacao' && g.series.length < 2) g.tipo = 'barras';
+  if (g.tipo === 'rosca' || g.tipo === 'meta') g.series = g.series.slice(0, 1);
+  else if (g.tipo !== 'comparacao') g.series = g.series.slice(0, 3);
+  else g.series = g.series.slice(0, 2);
+  const fig = el('figure', 'grafico gr-' + g.tipo);
+  if ((g.tipo === 'barras' || g.tipo === 'linha') && g.categorias.length > 6) fig.classList.add('largo');
+  const cap = el('figcaption');
+  cap.append(el('h3', null, g.titulo || 'Gráfico'));
+  const sub = [txt(g.descricao), g.unidade && g.unidade.length > 3 ? `Valores em ${g.unidade}.` : ''].filter(Boolean).join(' ');
+  if (sub) cap.append(el('p', null, sub));
+  fig.append(cap);
+  const nomes = g.series.map((s, k) => s.nome || `Série ${k + 1}`);
+  if (g.tipo === 'comparacao') fig.append(legenda([[nomes[0], 'var(--g-antes)'], [nomes[1], 'var(--g1)']]));
+  else if (g.series.length > 1 && g.tipo !== 'rosca' && g.tipo !== 'meta') fig.append(legenda(nomes.map((n, k) => [n, COR_SERIE(k)])));
+  const corpo = el('div', 'g-corpo');
+  corpo.setAttribute('aria-hidden', 'true');
+  MONTA_GRAFICO[g.tipo](g, corpo);
+  fig.append(corpo);
+  const metas = lista(g.metas).map(numero);
+  fig.append(tabelaLeitor(g, ['', ...nomes, ...(g.tipo === 'meta' ? ['Meta'] : [])],
+    g.categorias.map((c, i) => [c, ...g.series.map(s => formatar(s.valores[i], g.unidade)), ...(g.tipo === 'meta' ? [formatar(metas[i], g.unidade)] : [])])));
+  return buscavel(fig, g.titulo, g.descricao, ...g.categorias, ...nomes);
+}
+function linhasGrafico(bruto) {
+  const g = lerGrafico(bruto);
+  if (!g) return [];
+  return [`${txt(g.titulo) || 'Gráfico'}:`, ...g.categorias.map((c, i) => `- ${c}: ${g.series.map(s => (g.series.length > 1 && s.nome ? s.nome + ' ' : '') + formatar(s.valores[i], g.unidade)).join(', ')}${lista(g.metas)[i] != null ? ' (meta ' + formatar(numero(lista(g.metas)[i]), g.unidade) + ')' : ''}`)];
+}
+
 areas.forEach(a => {
   const tipo = tipoArea(a.tipo);
   const sec = el('section', 'area t-' + tipo);
@@ -872,7 +1260,14 @@ areas.forEach(a => {
   sec.dataset.aba = txt(a.aba) || txt(a.titulo).slice(0, 24) || 'Área ' + contaArea;
   sec.dataset.tipo = tipo;
   const corpo = el('div');
-  const total = ['positivo', 'negativo', 'observacao', 'lista'].includes(tipo) ? RENDER.blocos(a, corpo, tipo) : RENDER[tipo](a, corpo);
+  let total = ['positivo', 'negativo', 'observacao', 'lista'].includes(tipo) ? RENDER.blocos(a, corpo, tipo) : RENDER[tipo](a, corpo);
+  const figs = lista(a.graficos).map(montarGrafico).filter(Boolean);
+  if (figs.length) {
+    const caixa = el('div', 'graficos');
+    caixa.append(...figs);
+    corpo.append(caixa);
+    if (tipo === 'graficos') total = figs.length;
+  }
   if (!total) return; // área vazia não aparece
   topoArea(sec, a, tipo, total);
   sec.append(...corpo.childNodes);
@@ -1098,7 +1493,7 @@ function resumoTexto() {
   if (txt(R.resumo)) L.push('', txt(R.resumo));
   areas.forEach(a => {
     const tipo = tipoArea(a.tipo);
-    const linhas = tipo === 'texto'
+    const linhas = tipo === 'graficos' ? [] : tipo === 'texto'
       ? [txt(a.texto)]
       : itensDe(a).map((i, n) => {
           if (tipo === 'numeros') return `- ${txt(i.nome)}: ${txt(i.valor)}${txt(i.unidade) ? ' ' + txt(i.unidade) : ''}${txt(i.variacao) ? ` (${txt(i.variacao)}${txt(i.comparacao) ? ' ' + txt(i.comparacao) : ''})` : ''}`;
@@ -1106,6 +1501,7 @@ function resumoTexto() {
           if (tipo === 'plano') return `${n + 1}. ${txt(i.acao || i.titulo)}${txt(i.responsavel) ? ' (' + txt(i.responsavel) + ')' : ''}${txt(i.prazo) ? ', ' + txt(i.prazo) : ''}`;
           return `- ${txt(i.titulo) || txt(i.descricao)}`;
         });
+    lista(a.graficos).forEach(g => linhas.push(...linhasGrafico(g)));
     if (linhas.filter(Boolean).length) L.push('', txt(a.titulo || a.aba), ...linhas.filter(Boolean));
   });
   return L.join('\n');
@@ -1132,7 +1528,7 @@ const PDF = {
   escala: 2, maxPixels: 14e6, a4: [595.28, 841.89],
   cor: { fundo: '#f3f6fb', texto: '#0f2343', sub: '#4f607d', marinho: '#0e2140' },
 };
-const ITENS_INTEIROS = '.bloco,.kpi,.passo,.pergunta-bloco,.linha-tempo > li,.texto > p';
+const ITENS_INTEIROS = '.bloco,.kpi,.passo,.pergunta-bloco,.linha-tempo > li,.texto > p,.grafico';
 const ALTURA_CAPA = Math.round(PDF.largura * PDF.a4[1] / PDF.a4[0]);
 // capa do PDF: uma folha A4 inteira no azul da marca (mesmo degradê e mesmas peças da capa da página)
 const CSS_CAPA_PDF = `
@@ -1178,7 +1574,7 @@ function regrasDeImpressao() {
 // cópia parada da página, sem os botões, num quadro escondido
 async function montarCopia() {
   const copia = document.documentElement.cloneNode(true);
-  copia.querySelectorAll('script:not(#gerador-pdf),noscript,iframe,.cabecalho,.menu,.veu,.aviso,.acoes-hero,.rodape,.confirmar:not(.ok),.confirmar .bp,.ver-mais,.kpi .esq').forEach(n => n.remove());
+  copia.querySelectorAll('script:not(#gerador-pdf),noscript,iframe,.cabecalho,.menu,.veu,.aviso,.acoes-hero,.rodape,.confirmar:not(.ok),.confirmar .bp,.ver-mais,.kpi .esq,.sr').forEach(n => n.remove());
   copia.querySelectorAll('.expansivel').forEach(n => n.classList.add('aberto')); // no PDF todo cartão sai aberto
   copia.querySelectorAll('.anima').forEach(n => n.classList.remove('anima')); // e tudo à vista, mesmo o que ainda não entrou na tela
   copia.querySelectorAll('[data-valor-final]').forEach(v => { v.firstChild.textContent = v.dataset.valorFinal; });

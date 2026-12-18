@@ -5,7 +5,7 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Write, Edit, Bash]
 ---
 
-faz o relatorio no modelo da phd pra mim, segue o que o gerente mandou:
+faz o relatorio no modelo da phd pra mim, pode gerar direto sem me perguntar nada, segue o que o gerente mandou:
 
 Relatório Unidade Kobrasol – Outubro/2026
 Enviado por: Rafael Souza (gerente)
