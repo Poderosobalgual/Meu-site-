@@ -1,0 +1,184 @@
+---
+name: relatorio-phd
+description: Monta o relatório visual da ph.d sports (um arquivo HTML com a logo, o slogan, as cores azul e amarelo, animações e botão "Salvar em PDF") a partir do relatório que alguém mandou, seja texto colado, mensagem de WhatsApp, áudio transcrito, planilha, PDF, Google Docs ou prints. Use sempre que pedirem para gerar, montar, fazer, organizar, transformar ou deixar bonito um relatório de academia ou de unidade da ph.d sports, como relatório mensal, visita ou suporte de consultor, inauguração, treinamento de equipe, resultado de aluno ou fechamento do mês. Use também quando a pessoa só colar o texto do relatório e disser algo como "faz o relatório", "passa pro modelo da phd" ou "gera o PDF disso", e quando ela pedir para corrigir ou atualizar um relatório ph.d que já foi gerado.
+---
+
+# Relatório ph.d sports
+
+Esta skill transforma o relatório de uma pessoa (gerente, consultor, professor, dono de unidade) no relatório visual da ph.d sports. O resultado é um único arquivo HTML que abre em qualquer navegador, no computador e no celular. Ele traz a logo, o slogan, as cores da marca, animações, busca, modo escuro e um botão que baixa o PDF em folhas A4.
+
+O visual já está pronto em `assets/modelo-relatorio.html`. O seu trabalho é só o conteúdo:
+1. ler o relatório;
+2. escrever um arquivo de dados em JSON;
+3. rodar o script que encaixa os dados no modelo.
+
+Não edite o HTML à mão. Ele guarda a logo e o gerador de PDF em linhas enormes, e um caractere fora do lugar quebra o arquivo inteiro. O script troca só o bloco de dados e confere que o resto ficou igual.
+
+Os caminhos abaixo (`scripts/`, `assets/`, `references/`) ficam dentro da pasta desta skill.
+
+## Passo a passo
+
+1. **Leia tudo antes de escrever:** todas as abas da planilha, todas as páginas do documento e todos os prints. Descubra:
+   - que tipo de relatório é;
+   - quem mandou;
+   - sobre qual unidade, equipe ou aluno ele é;
+   - qual período cobre.
+2. **Liste as partes do relatório da pessoa**, na ordem em que ela escreveu. Cada parte vira uma área (veja "A regra principal").
+3. **Ache o que a pessoa está pedindo.** Vale pergunta direta e também pedido escondido no texto: "estou preocupada com os cancelamentos" quer dizer que ela quer saber a causa e o que fazer.
+4. **Escreva o `dados.json`** seguindo "Campos do JSON". Para ver um relatório completo já preenchido, com todos os tipos de área, leia `references/exemplo-dados.json`.
+5. **Monte o relatório:**
+   ```bash
+   python3 scripts/montar.py dados.json --saida PASTA_DE_SAIDA
+   ```
+   O script confere os dados e salva o arquivo como `relatorio-<sobre>-<titulo>.html`. Se `emitidoEm` estiver vazio, ele põe a data de hoje.
+   - **ERRO:** nada foi salvo. Corrija o JSON e rode de novo.
+   - **AVISO:** o arquivo foi salvo, mas algo saiu das regras: texto longo demais, mais de 2 itens "alto", nome de campo errado, emoji, número sem sinal na variação. Leia cada aviso e corrija o que fizer sentido. Um nome de campo errado, por exemplo, faz o texto sumir do relatório.
+6. **Gere o PDF e confira o visual, se o ambiente permitir:**
+   ```bash
+   node scripts/gerar_pdf.js CAMINHO_DO_RELATORIO.html --fotos
+   ```
+   - O script aperta o próprio botão "Salvar em PDF" num navegador sem tela e salva o PDF ao lado do HTML.
+   - Com `--fotos`, ele também salva uma foto da página inteira no computador (`-pc.png`) e no celular (`-celular.png`). Olhe as duas antes de entregar.
+   - Ele precisa de Node e Playwright. Se sair com código 2, pule este passo: a pessoa baixa o PDF pelo botão quando abrir o HTML.
+7. **Entregue** o HTML, e o PDF se ele foi gerado, do jeito que o seu ambiente permite enviar arquivos. Depois escreva no máximo 5 linhas:
+   - as áreas que você montou, na ordem;
+   - o que você entendeu que a pessoa pediu;
+   - o que faltou no material.
+
+Os relatórios costumam ter nomes de funcionários e de alunos e números da unidade. Não publique o relatório e não o coloque num lugar aberto, como um repositório público ou um link para qualquer pessoa, a menos que a pessoa peça.
+
+**Não dá para rodar código?** Entregue o conteúdo do `dados.json` num bloco de código e explique: "Abra o modelo-relatorio.html num editor de texto e cole isto no lugar do que fica entre `const RELATORIO = ` e o `;` que vem logo antes de DADOS DO RELATÓRIO — FIM." Isso funciona porque JSON também é JavaScript válido.
+
+**Corrigir ou atualizar um relatório já gerado:**
+```bash
+python3 scripts/montar.py --extrair relatorio-antigo.html > dados.json
+```
+Edite o `dados.json` e monte de novo. O relatório volta com o modelo mais novo da skill.
+
+## A regra principal: siga o relatório da pessoa
+
+Quem recebe o relatório compara com o que mandou. Ela precisa se reconhecer nele e achar cada coisa onde colocou. Por isso o relatório final tem as mesmas partes do relatório dela:
+
+- **Mesmos nomes e mesma ordem.** Cada parte do relatório dela vira uma área. Se ela escreveu "O que deu certo", a área se chama "O que deu certo", e não "Pontos positivos".
+- **Itens no lugar e com o mesmo sentido.** Cada item fica na parte em que ela colocou.
+- **Pode encurtar, não pode perder.** Você pode deixar a descrição mais curta e clara e corrigir erros de digitação, mas mantenha as palavras e os termos dela. O que ela escreveu e não coube na descrição vai inteiro no campo `detalhe`. Esse texto abre no "Ver mais" do cartão e sai completo no PDF.
+- **Relatório sem divisão:** texto corrido, áudio transcrito ou planilha solta. Organize você em áreas com nomes simples, como "O que foi feito", "O que deu certo", "O que precisa melhorar", "Observações" e "Próximos passos". Use só as que tiverem conteúdo.
+- **Cada coisa aparece uma vez.** Se uma frase tem um lado bom e um ruim ("a Julia vai bem no atendimento, mas esquece o plano anual"), separe: o lado bom vai para a área positiva e o lado ruim para a negativa, sem repetir a frase inteira nas duas.
+- **Não crie área que a pessoa não tinha.** Há duas exceções:
+  - Se ela fez perguntas ou pediu ajuda ("por que caiu?", "vale abrir turma?", "me ajuda a montar o plano"), crie uma área do tipo `perguntas` chamada "O que você pediu", com as respostas. Se as perguntas já vêm numa parte dela, como "Dúvidas", essa parte vira a área `perguntas` com o nome que ela deu. Se ela pediu um plano, crie também uma área do tipo `plano`.
+  - O que faltou no material vai em `semDados`. O modelo mostra isso sozinho como a última área, "O que faltou no material".
+- **"Próximos passos" é o que a pessoa combinou ou escreveu.** Nessa área entram só as ações que estão no relatório, como "combinei com o Marcos de registrar a partir de segunda" ou "já pedi pro dono resolver o chuveiro". Uma ideia sua que ninguém combinou, mesmo que boa, não entra ali: quem lê vai achar que foi acordada. Sugestão sua só aparece quando a pessoa pediu ajuda, e aí vai na resposta da área `perguntas` ou no plano que ela pediu.
+
+## Como escolher o tipo de cada área
+
+O tipo decide o visual da área. Escolha pelo conteúdo, não pelo nome que a pessoa deu:
+
+| tipo | quando usar | visual |
+|---|---|---|
+| `positivo` | o que deu certo, pontos fortes, conquistas | verde |
+| `negativo` | problemas, pontos fracos, o que precisa melhorar | vermelho |
+| `observacao` | observações, recados, avisos, comentários soltos | azul |
+| `numeros` | indicadores com valor: alunos, matrículas, faturamento, frequência, peso, carga | cartões com o número contando |
+| `linha-do-tempo` | acontecimentos com data, em ordem | linha que se desenha |
+| `plano` | próximos passos, metas, ações a fazer | passos numerados, amarelo |
+| `perguntas` | perguntas da pessoa com as suas respostas | pergunta e resposta |
+| `texto` | texto corrido, como conclusão ou mensagem final | parágrafos |
+| `lista` | qualquer outra coisa em itens (equipe, treinamento, tarefas feitas) | cartões neutros |
+
+## Regras de conteúdo
+
+- **Nunca invente número, nome, data ou fato.** Um número inventado num relatório de gestão leva a uma decisão errada. Se faltou algo importante, registre em `semDados`.
+- **Contas são permitidas, se baterem.** Você pode calcular variação, média ou percentual com os números do relatório. Confira cada conta.
+- **Formato brasileiro.** Use 1.284 | R$ 186,4 mil | 3,1% | datas como 17/12/2026 ou "2 nov". Os números vão como texto, entre aspas.
+- **Variação sempre com sinal:** "+18%", "-0,2", "+5 pts". Sem base de comparação, deixe `variacao` e `comparacao` vazias.
+- **`situacao` diz se o resultado é bom ou ruim, e não se subiu ou caiu.**
+  - Cancelamento subindo é "ruim".
+  - Faturamento subindo é "bom".
+  - Sem como julgar, use "neutro".
+- **Respostas começam pela resposta.** Primeiro vem o sim, o não ou a causa. Depois vem o porquê, com números do relatório, e por fim o que fazer.
+- **Frases curtas.** Escreva sem jargão, sem enrolação e sem elogio vazio. Seja honesto nos pontos negativos, sem ser duro.
+- **Só texto simples.** Os textos aparecem exatamente como estão, então não use HTML, markdown nem emoji.
+- **Tom e idioma.** Escreva em português do Brasil, falando com quem mandou o relatório ("você"). O ponto de vista é o de um analista de academia, que entende de gestão (matrículas, cancelamentos, faturamento, equipe, vendas, estrutura) e de treino.
+
+## Como deixar fácil de ler
+
+- **O mais importante vem primeiro.** A primeira frase do resumo é a principal mensagem do período.
+- **Cartão curto, texto completo guardado.** Cada item mostra um título e uma descrição curta. O resto vai em `detalhe`.
+- **Se tudo chama atenção, nada chama.** Use nivel "alto" em no máximo 2 itens por área, só nos que mais pesam. Use etiqueta só quando ela ajuda a agrupar os itens.
+- **Menos opções, escolha mais rápida.**
+  - O plano que você criar tem no máximo 5 ações, com a mais importante primeiro.
+  - Cada resposta recomenda um caminho, e não uma lista de opções.
+  - `semDados` tem no máximo 4 frases, com as faltas que mais pesam.
+
+## Campos do JSON
+
+```json
+{
+  "tipo": "Relatório mensal da academia",
+  "titulo": "Novembro de 2026",
+  "sobre": "Unidade Centro",
+  "enviadoPor": "Carla Menezes, gerente da unidade",
+  "periodo": "1 a 30 de novembro de 2026",
+  "emitidoEm": "",
+  "resumo": "Duas ou três frases: como foi o período, o principal ganho e o principal problema.",
+  "areas": [
+    { "aba": "Deu certo", "titulo": "O que deu certo", "descricao": "", "tipo": "positivo",
+      "itens": [ { "titulo": "...", "descricao": "...", "nivel": "alto", "etiqueta": "", "detalhe": "" } ] },
+    { "aba": "Conclusão", "titulo": "Conclusão", "descricao": "", "tipo": "texto",
+      "texto": "Primeiro parágrafo.\n\nSegundo parágrafo." }
+  ],
+  "semDados": ["O relatório não trouxe o motivo de cada cancelamento."]
+}
+```
+
+**Capa:**
+- `tipo`: até 40 caracteres.
+- `titulo`: o período ou um nome curto, até 30 caracteres.
+- `sobre`: a unidade, a equipe ou o aluno, até 45 caracteres.
+- `enviadoPor`: nome e função de quem mandou, só se aparecer no relatório.
+- `periodo`.
+- `emitidoEm`: dd/mm/aaaa, ou vazio para usar a data de hoje.
+- `resumo`: até 400 caracteres. Se a pessoa mandou um resumo, use as palavras dela.
+
+**Cada área:**
+- `aba`: nome curto do menu do topo, até 18 caracteres.
+- `titulo`: o nome da parte como a pessoa escreveu.
+- `descricao`: uma frase opcional, ou "".
+- `tipo`.
+- `itens` (ou `texto`, na área do tipo `texto`).
+
+**Itens, conforme o tipo da área:**
+- **`positivo`, `negativo`, `observacao` e `lista`:** `{ titulo, descricao, nivel, etiqueta, detalhe }`.
+  - `nivel` é "alto", "médio", "baixo" ou "". No positivo, "alto" vira "Impacto alto"; no negativo, vira "Gravidade alta".
+  - `etiqueta` é uma palavra que agrupa o item, como "Equipe" ou "Estrutura".
+- **`numeros`:** `{ nome, valor, unidade, variacao, comparacao, situacao, detalhe }`.
+  - De 1 a 8 números.
+  - `situacao` é "bom", "ruim" ou "neutro".
+  - `detalhe` tem até 80 caracteres.
+- **`linha-do-tempo`:** `{ quando, titulo, descricao, etiqueta, detalhe }`, em ordem de data.
+- **`plano`:** `{ acao, responsavel, prazo, prioridade, detalhe }`.
+  - As ações vão na ordem em que devem ser feitas, e toda ação começa com verbo.
+  - `prioridade` é "alta", "média" ou "baixa".
+- **`perguntas`:** `{ pergunta, resposta }`.
+  - A pergunta vai como a pessoa diria, em primeira pessoa.
+  - A resposta tem até 400 caracteres.
+
+**Limites e campos vazios:**
+- Título de item: até 60 caracteres.
+- Descrição: até 160 caracteres.
+- `detalhe`: até 700 caracteres. Use `\n\n` para separar parágrafos.
+- Campo sem informação fica "" e lista sem itens fica [].
+- Área vazia não aparece.
+
+Use exatamente esses nomes de campo, sem acento: `descricao`, `acao`, `situacao`. Campo com nome diferente é ignorado pelo modelo, e o texto some.
+
+## Checklist antes de entregar
+
+- As áreas têm os mesmos nomes e a mesma ordem do relatório da pessoa.
+- Nenhum item mudou de área nem de sentido, e nada do que ela escreveu se perdeu: o que não coube está em `detalhe`.
+- Todo número está no relatório ou é uma conta conferida feita com os números dele.
+- Toda ação em "Próximos passos" foi combinada ou escrita pela pessoa. Sugestão sua só aparece se ela pediu ajuda.
+- Toda pergunta da pessoa tem resposta, e cada resposta começa pela resposta.
+- Nenhuma área tem mais de 2 itens com nivel "alto".
+- O tipo de cada área combina com o conteúdo.
+- O `montar.py` rodou sem ERRO, e você leu os AVISOS.

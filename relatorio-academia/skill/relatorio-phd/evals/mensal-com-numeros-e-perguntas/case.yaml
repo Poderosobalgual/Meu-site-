@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: mensal-com-numeros-e-perguntas
+expected_outcome: |
+  Um relatorio-*.html montado pelo script da skill, com as áreas na ordem do gerente
+  (Resultados, Pontos fortes, Pontos de atenção) e uma área "O que você pediu" respondendo
+  as duas dúvidas. Os números vêm do texto e as variações contra setembro estão certas.

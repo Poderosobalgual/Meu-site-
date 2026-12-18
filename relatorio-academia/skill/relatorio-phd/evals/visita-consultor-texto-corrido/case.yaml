@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: visita-consultor-texto-corrido
+expected_outcome: |
+  Um relatorio-*.html montado pelo script da skill. O texto corrido vira áreas com nomes simples
+  (o que foi feito, o que deu certo, o que precisa melhorar, próximos passos), sem área de números
+  e sem área de perguntas, porque a pessoa não perguntou nada. Nenhum número ou data é inventado,
+  e o que faltou (data da visita, números da unidade) aparece em semDados.

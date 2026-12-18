@@ -1,0 +1,232 @@
+{
+  "tipo": "Relatório mensal da academia",
+  "titulo": "Novembro de 2026",
+  "sobre": "Unidade Centro",
+  "enviadoPor": "Carla Menezes, gerente da unidade",
+  "periodo": "1 a 30 de novembro de 2026",
+  "emitidoEm": "17/12/2026",
+  "resumo": "Novembro foi o melhor mês do ano em matrículas, puxado pela Black Friday e pelo desafio de verão. O que segura o resultado é a saída de alunos novos: os cancelamentos subiram e quase todos vieram de quem tinha menos de 3 meses de casa.",
+  "areas": [
+    {
+      "aba": "Números",
+      "titulo": "Números do mês",
+      "descricao": "Comparados com outubro.",
+      "tipo": "numeros",
+      "itens": [
+        {
+          "nome": "Alunos ativos",
+          "valor": "1.284",
+          "unidade": "",
+          "variacao": "+3,1%",
+          "comparacao": "vs. outubro",
+          "situacao": "bom",
+          "detalhe": "Maior número de ativos desde março."
+        },
+        {
+          "nome": "Novas matrículas",
+          "valor": "142",
+          "unidade": "",
+          "variacao": "+18%",
+          "comparacao": "vs. outubro",
+          "situacao": "bom",
+          "detalhe": "58 delas no fim de semana da Black Friday."
+        },
+        {
+          "nome": "Cancelamentos",
+          "valor": "61",
+          "unidade": "",
+          "variacao": "+9%",
+          "comparacao": "vs. outubro",
+          "situacao": "ruim",
+          "detalhe": "43 eram alunos com menos de 90 dias."
+        },
+        {
+          "nome": "Frequência média",
+          "valor": "2,7",
+          "unidade": "treinos/sem",
+          "variacao": "-0,2",
+          "comparacao": "vs. outubro",
+          "situacao": "ruim",
+          "detalhe": ""
+        },
+        {
+          "nome": "Faturamento",
+          "valor": "R$ 186,4 mil",
+          "unidade": "",
+          "variacao": "+4,8%",
+          "comparacao": "vs. outubro",
+          "situacao": "bom",
+          "detalhe": ""
+        },
+        {
+          "nome": "Satisfação (NPS)",
+          "valor": "68",
+          "unidade": "",
+          "variacao": "+5 pts",
+          "comparacao": "vs. outubro",
+          "situacao": "bom",
+          "detalhe": "Pesquisa respondida por 212 alunos."
+        }
+      ]
+    },
+    {
+      "aba": "O que rolou",
+      "titulo": "O que rolou no mês",
+      "descricao": "",
+      "tipo": "linha-do-tempo",
+      "itens": [
+        {
+          "quando": "2 nov",
+          "titulo": "Aulão de abertura do desafio de verão",
+          "descricao": "96 alunos inscritos e lista de espera no primeiro dia.",
+          "etiqueta": "Evento"
+        },
+        {
+          "quando": "8 nov",
+          "titulo": "Manutenção das esteiras",
+          "descricao": "4 das 12 esteiras ficaram paradas por 3 dias, inclusive das 18h às 20h.",
+          "etiqueta": "Estrutura"
+        },
+        {
+          "quando": "13 nov",
+          "titulo": "Nova turma de funcional às 6h30",
+          "descricao": "Abriu com 14 alunos e lotou na segunda semana.",
+          "etiqueta": "Aulas"
+        },
+        {
+          "quando": "27 nov",
+          "titulo": "Black Friday: plano anual com 25% de desconto",
+          "descricao": "58 planos anuais vendidos em 3 dias.",
+          "etiqueta": "Vendas"
+        }
+      ]
+    },
+    {
+      "aba": "Deu certo",
+      "titulo": "O que deu certo",
+      "descricao": "",
+      "tipo": "positivo",
+      "itens": [
+        {
+          "titulo": "Black Friday trouxe 58 planos anuais",
+          "descricao": "Plano anual prende o aluno por 12 meses e adianta o caixa de dezembro.",
+          "nivel": "alto",
+          "etiqueta": ""
+        },
+        {
+          "titulo": "O desafio de verão engajou",
+          "descricao": "81% de presença nas três primeiras semanas entre os 96 inscritos.",
+          "nivel": "alto",
+          "etiqueta": "",
+          "detalhe": "O desafio teve meta semanal e ranking no mural da recepção. Quem participou pediu uma segunda edição, e 12 inscritos trouxeram um amigo para treinar junto."
+        },
+        {
+          "titulo": "Turma das 6h30 lotou rápido",
+          "descricao": "Tem procura no começo da manhã.",
+          "nivel": "médio",
+          "etiqueta": ""
+        }
+      ]
+    },
+    {
+      "aba": "Melhorar",
+      "titulo": "O que precisa melhorar",
+      "descricao": "",
+      "tipo": "negativo",
+      "itens": [
+        {
+          "titulo": "Cancelamentos subiram 9%",
+          "descricao": "70% de quem saiu tinha menos de 90 dias de matrícula.",
+          "nivel": "alto",
+          "etiqueta": "",
+          "detalhe": "Dos 61 cancelamentos, 43 foram de alunos com menos de 90 dias de casa. A maior parte parou de vir antes da terceira semana, antes de criar o hábito de treinar."
+        },
+        {
+          "titulo": "Esteiras paradas no horário de pico",
+          "descricao": "14 reclamações em 3 dias, todas das 18h às 20h.",
+          "nivel": "médio",
+          "etiqueta": ""
+        },
+        {
+          "titulo": "Limpeza do vestiário masculino no sábado",
+          "descricao": "6 reclamações no mês.",
+          "nivel": "baixo",
+          "etiqueta": ""
+        }
+      ]
+    },
+    {
+      "aba": "Observações",
+      "titulo": "Observações",
+      "descricao": "",
+      "tipo": "observacao",
+      "itens": [
+        {
+          "titulo": "Recepção desfalcada na segunda quinzena",
+          "descricao": "Duas recepcionistas de férias ao mesmo tempo.",
+          "etiqueta": "Equipe",
+          "nivel": ""
+        },
+        {
+          "titulo": "Ar-condicionado da sala de bike",
+          "descricao": "Está fazendo barulho. Já foi aberto chamado com o fornecedor.",
+          "etiqueta": "Estrutura",
+          "nivel": ""
+        }
+      ]
+    },
+    {
+      "aba": "Seus pedidos",
+      "titulo": "O que você pediu",
+      "descricao": "Cada pergunta do seu relatório, com a resposta direta.",
+      "tipo": "perguntas",
+      "itens": [
+        {
+          "pergunta": "Por que os cancelamentos subiram?",
+          "resposta": "O problema está no começo: 43 dos 61 cancelamentos vieram de alunos com menos de 90 dias. Eles param de vir antes de criar o hábito. Um contato da recepção no 15º e no 30º dia de matrícula costuma segurar boa parte deles."
+        },
+        {
+          "pergunta": "Vale abrir mais uma turma de manhã?",
+          "resposta": "Vale testar. A turma das 6h30 lotou em duas semanas. Abra uma às 7h30 em janeiro, por 4 semanas, e mantenha se passar de 10 alunos por aula."
+        }
+      ]
+    },
+    {
+      "aba": "Próximos passos",
+      "titulo": "Próximos passos",
+      "descricao": "Na ordem em que devem ser feitos.",
+      "tipo": "plano",
+      "itens": [
+        {
+          "acao": "Ligar para todo aluno novo no 15º e no 30º dia de matrícula",
+          "responsavel": "Recepção",
+          "prazo": "Começar em 6/01",
+          "prioridade": "alta"
+        },
+        {
+          "acao": "Fechar contrato de manutenção preventiva das esteiras",
+          "responsavel": "Gerência",
+          "prazo": "Até 20/12",
+          "prioridade": "alta"
+        },
+        {
+          "acao": "Testar turma de funcional às 7h30 por 4 semanas",
+          "responsavel": "Coordenação técnica",
+          "prazo": "De 6/01 a 31/01",
+          "prioridade": "média"
+        }
+      ]
+    },
+    {
+      "aba": "Conclusão",
+      "titulo": "Conclusão",
+      "descricao": "",
+      "tipo": "texto",
+      "texto": "Novembro mostrou que a academia sabe atrair aluno: matrícula, faturamento e satisfação subiram. O próximo passo é segurar quem acabou de chegar.\n\nSe os cancelamentos dos primeiros 90 dias voltarem ao nível de outubro, dezembro fecha com mais de 1.300 alunos ativos."
+    }
+  ],
+  "semDados": [
+    "O relatório não trouxe o motivo de cada cancelamento. Registrar isso na saída do aluno ajuda a agir mais rápido.",
+    "Não havia meta definida para novembro, então os números foram comparados com outubro."
+  ]
+}

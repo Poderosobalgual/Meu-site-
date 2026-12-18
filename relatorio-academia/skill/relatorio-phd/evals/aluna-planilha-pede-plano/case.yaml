@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: aluna-planilha-pede-plano
+expected_outcome: |
+  Um relatorio-*.html montado pelo script da skill sobre a aluna Fernanda Lima. Os valores da última
+  avaliação e as variações desde agosto estão certos, a queda de gordura aparece como resultado bom,
+  há um plano de até 5 ações começando com verbo e uma resposta honesta sobre a meta de 24% em março,
+  com base no ritmo das avaliações.
+context:
+  scaffold_script: place-files.sh

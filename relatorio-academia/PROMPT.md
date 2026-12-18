@@ -10,6 +10,8 @@
 
 O relatório final sai com as mesmas partes que a pessoa usou no relatório dela, com os mesmos nomes e na mesma ordem. Cada parte vira uma área arredondada, com o visual certo para o conteúdo: verde para o que deu certo, vermelho para o que deu errado, azul para observações e amarelo para os próximos passos.
 
+**Usa o Claude?** Instale a skill `relatorio-phd`: o arquivo `relatorio-phd.skill` ou a pasta `skill/relatorio-phd`. Ela já traz o modelo e estas regras. Depois é só colar ou anexar o relatório e pedir "faz o relatório da phd", sem anexar o modelo nem colar o prompt.
+
 Se a IA devolver só o bloco `const RELATORIO = { ... };`, abra o modelo num editor de texto e troque o bloco que fica entre `DADOS DO RELATÓRIO — INÍCIO` e `DADOS DO RELATÓRIO — FIM` pelo que ela mandou.
 
 ---
