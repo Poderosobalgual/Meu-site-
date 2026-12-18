@@ -7,12 +7,30 @@ description: Monta o relatório visual da ph.d sports (um arquivo HTML com a log
 
 Esta skill transforma o relatório de uma pessoa (gerente, consultor, professor, dono de unidade) no relatório visual da ph.d sports. O resultado é um único arquivo HTML que abre em qualquer navegador, no computador e no celular. Ele traz a logo, o slogan, as cores da marca, animações, busca, modo escuro e um botão que baixa o PDF em folhas A4.
 
-O visual já está pronto em `assets/modelo-relatorio.html`. O seu trabalho é só o conteúdo:
-1. ler o relatório;
-2. escrever um arquivo de dados em JSON;
-3. rodar o script que encaixa os dados no modelo.
+## O código do projeto vem junto: o relatório entregue é ele, com os dados da pessoa
 
-Não edite o HTML à mão. Ele guarda a logo e o gerador de PDF em linhas enormes, e um caractere fora do lugar quebra o arquivo inteiro. O script troca só o bloco de dados e confere que o resto ficou igual.
+O código completo do projeto está em `assets/modelo-relatorio.html` (cerca de 1.490 linhas e 320 KB). É o mesmo código de todos os relatórios ph.d:
+
+| linhas (aprox.) | parte do código | muda? |
+|---|---|---|
+| 1 a 383 | estilo: cores, fontes, áreas arredondadas, animações, versão de impressão | não |
+| 385 a 431 | estrutura da página: topo, menu de abas, busca, capa, rodapé | não |
+| 433 a 523 | **DADOS DO RELATÓRIO**: o `const RELATORIO = { ... };` | **sim: aqui entra o relatório da pessoa** |
+| 525 a 533 | imagens da marca (logo e slogan, embutidas) | não |
+| 535 a 551 | gerador de PDF (html2canvas-pro, embutido) | não |
+| 553 a 1.491 | montagem e animações: monta as áreas a partir dos dados, busca, tema escuro, "Ver mais", botões, PDF | não |
+
+O relatório que você entrega é **sempre esse código inteiro**, com só o bloco DADOS DO RELATÓRIO trocado pelo relatório da pessoa. O visual, as animações, a logo e o PDF ficam idênticos em todo relatório, e a pessoa recebe um arquivo pronto para abrir, mandar e salvar em PDF. Por isso:
+
+- **Não escreva um HTML novo**, nem uma versão "parecida", resumida ou refeita. Ela sairia com outro visual e sem a logo, as animações ou o PDF.
+- **Não mostre o relatório como artifact ou como código colado na conversa.** O arquivo tem 320 KB: não cabe numa resposta, e a cópia sairia cortada ou reescrita. Entregue o arquivo.
+- **Não entregue só o bloco de dados** quando dá para gerar o arquivo. A pessoa quer o relatório pronto, e não uma peça para montar.
+- **Não edite o código à mão.** A logo e o gerador de PDF ficam em linhas enormes, e um caractere fora do lugar quebra o arquivo inteiro.
+
+O seu trabalho é só o conteúdo:
+1. ler o relatório;
+2. escrever os dados em JSON;
+3. rodar `scripts/montar.py`. Ele copia o código inteiro do modelo, troca só o bloco de dados e confere que o resto ficou byte a byte igual.
 
 Os caminhos abaixo (`scripts/`, `assets/`, `references/`) ficam dentro da pasta desta skill.
 
@@ -30,7 +48,9 @@ Os caminhos abaixo (`scripts/`, `assets/`, `references/`) ficam dentro da pasta 
    ```bash
    python3 scripts/montar.py dados.json --saida PASTA_DE_SAIDA
    ```
-   O script confere os dados e salva o arquivo como `relatorio-<sobre>-<titulo>.html`. Se `emitidoEm` estiver vazio, ele põe a data de hoje.
+   O script confere os dados e salva o arquivo como `relatorio-<sobre>-<titulo>.html`: o código inteiro do projeto, já com o relatório da pessoa. Se `emitidoEm` estiver vazio, ele põe a data de hoje. A pasta de saída é onde a pessoa consegue baixar o arquivo:
+   - no Claude.ai e no app, `/mnt/user-data/outputs`;
+   - no Claude Code, a pasta de trabalho ou a que a pessoa pedir.
    - **ERRO:** nada foi salvo. Corrija o JSON e rode de novo.
    - **AVISO:** o arquivo foi salvo, mas algo saiu das regras: texto longo demais, mais de 2 itens "alto", nome de campo errado, emoji, número sem sinal na variação. Leia cada aviso e corrija o que fizer sentido. Um nome de campo errado, por exemplo, faz o texto sumir do relatório.
 6. **Gere o PDF e confira o visual, se o ambiente permitir:**
@@ -40,14 +60,20 @@ Os caminhos abaixo (`scripts/`, `assets/`, `references/`) ficam dentro da pasta 
    - O script aperta o próprio botão "Salvar em PDF" num navegador sem tela e salva o PDF ao lado do HTML.
    - Com `--fotos`, ele também salva uma foto da página inteira no computador (`-pc.png`) e no celular (`-celular.png`). Olhe as duas antes de entregar.
    - Ele precisa de Node e Playwright. Se sair com código 2, pule este passo: a pessoa baixa o PDF pelo botão quando abrir o HTML.
-7. **Entregue** o HTML, e o PDF se ele foi gerado, do jeito que o seu ambiente permite enviar arquivos. Depois escreva no máximo 5 linhas:
+7. **Entregue o arquivo HTML** gerado pelo script, e o PDF se ele foi gerado, como arquivo para baixar. Não converta o HTML em artifact e não cole o código na conversa. Depois escreva no máximo 5 linhas:
    - as áreas que você montou, na ordem;
    - o que você entendeu que a pessoa pediu;
    - o que faltou no material.
 
 Os relatórios costumam ter nomes de funcionários e de alunos e números da unidade. Não publique o relatório e não o coloque num lugar aberto, como um repositório público ou um link para qualquer pessoa, a menos que a pessoa peça.
 
-**Não dá para rodar código?** Entregue o conteúdo do `dados.json` num bloco de código e explique: "Abra o modelo-relatorio.html num editor de texto e cole isto no lugar do que fica entre `const RELATORIO = ` e o `;` que vem logo antes de DADOS DO RELATÓRIO — FIM." Isso funciona porque JSON também é JavaScript válido.
+**Sem Python?** Faça a mesma troca com Node:
+```bash
+node -e 'const fs=require("fs");const[m,d,s]=process.argv.slice(1);const t=fs.readFileSync(m,"utf8");const a=t.indexOf("const RELATORIO = ")+18,b=t.indexOf("/* ===================== DADOS DO RELATÓRIO — FIM");fs.writeFileSync(s,t.slice(0,a)+JSON.stringify(JSON.parse(fs.readFileSync(d,"utf8")),null,2).replace(/<\//g,"<\\/")+";\n"+t.slice(b))' assets/modelo-relatorio.html dados.json relatorio.html
+```
+Isso produz o mesmo arquivo, mas sem as conferências do `montar.py`. Releia o checklist com mais cuidado.
+
+**Nada roda aqui, nem Python nem Node?** Último recurso: entregue o conteúdo do `dados.json` num bloco de código e explique como montar o arquivo: "Abra o modelo-relatorio.html num editor de texto e cole isto no lugar do que fica entre `const RELATORIO = ` e o `;` que vem logo antes de DADOS DO RELATÓRIO — FIM." Isso funciona porque JSON também é JavaScript válido. Diga também que, num Claude com execução de código ligada, a skill entrega o arquivo pronto.
 
 **Corrigir ou atualizar um relatório já gerado:**
 ```bash
