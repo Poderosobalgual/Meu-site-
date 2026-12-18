@@ -140,3 +140,4 @@ Tudo fica no começo do `modelo-relatorio.html`:
 - **Logo e slogan:** já estão dentro do arquivo. As versões originais estão na pasta `marca/`.
 - **PDF:** o botão "Salvar em PDF" baixa o arquivo direto, em folhas A4, sem abrir a janela de impressão. Ele aparece na capa e no fim do relatório. Quem preferir a impressão normal acha "Imprimir" no menu •••.
 - **Texto longo:** item com `detalhe` ganha um "Ver mais", que abre o texto dentro do próprio cartão. A busca abre o cartão sozinha quando acha o termo ali, e no PDF o cartão sai aberto.
+- **Animações:** são as mesmas no computador e no celular e se montam sozinhas a partir dos dados, então não há nada para preencher. A capa entra em sequência e cada área entra quando aparece na tela: o título se abre, os cartões chegam um depois do outro e os números contam até o valor. Celular com "reduzir movimento" ligado recebe só esmaecimentos. PDF e impressão sempre saem completos, sem animação.

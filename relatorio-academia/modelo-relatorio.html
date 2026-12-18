@@ -220,7 +220,7 @@
   /* 2. segurar pra confirmar */
   .confirmar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:22px 26px;border-radius:var(--raio);background:var(--superficie);border:1px dashed var(--linha-forte)}
   .confirmar p{margin:0;color:var(--sub);font-size:14px}
-  .hold{position:relative;overflow:hidden;padding:15px 26px;border:1px solid var(--pilula);border-radius:16px;background:color-mix(in srgb,var(--pilula) 10%,transparent);color:var(--azul-texto);font:700 16px var(--fonte-texto);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+  .hold{position:relative;overflow:hidden;padding:15px 26px;border:1px solid var(--pilula);border-radius:16px;background:color-mix(in srgb,var(--pilula) 10%,transparent);color:var(--azul-texto);font:700 16px var(--fonte-texto);cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
   .hold::before{content:"";position:absolute;inset:0;background:var(--pilula);transform:scaleX(0);transform-origin:left;transition:transform .35s ease-out}
   .hold.segurando::before{transform:scaleX(1);transition:transform 1.4s linear}
   .hold.feito::before{transform:scaleX(1)}
@@ -273,6 +273,37 @@
   .aviso{position:fixed;left:50%;bottom:24px;z-index:50;width:max-content;max-width:calc(100vw - 32px);text-align:center;padding:10px 16px;border-radius:12px;background:var(--texto);color:var(--fundo);font-weight:600;font-size:14px;opacity:0;transform:translate(-50%,16px);transition:.25s;pointer-events:none}
   .aviso.on{opacity:1;transform:translate(-50%,0)}
 
+  /* ================= ENTRADAS (iguais no PC e no celular) ================= */
+  @keyframes aparece{from{opacity:0}}
+  @keyframes sobe{from{opacity:0;transform:translateY(18px)}}
+  @keyframes estoura{from{opacity:0;transform:scale(.3) rotate(-18deg)}60%{opacity:1}}
+  @keyframes desenha{from{transform:scaleY(0)}}
+  @keyframes pinga{from{opacity:0;transform:scale(0)}}
+  @keyframes ima-chega{from{opacity:0;transform:translateX(-48px)}60%{opacity:1;transform:translateX(7px)}80%{transform:translateX(-3px)}}
+  @keyframes pulsar-cor{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--bom) 55%,transparent)}100%{box-shadow:0 0 0 18px color-mix(in srgb,var(--bom) 0%,transparent)}}
+
+  /* capa: uma sequência só, quando a página abre */
+  .hero .tipo{animation:aparece .5s ease-out .05s backwards}
+  .hero h1{animation:cortina .8s cubic-bezier(.6,0,.2,1) .12s backwards}
+  .hero .sobre{animation:sobe .55s cubic-bezier(.2,.8,.2,1) .35s backwards}
+  .hero .meta{animation:sobe .55s cubic-bezier(.2,.8,.2,1) .45s backwards}
+  .hero .resumo{animation:sobe .55s cubic-bezier(.2,.8,.2,1) .55s backwards}
+  .hero .acoes-hero .bp{animation:sobe .55s cubic-bezier(.2,.8,.2,1) .7s backwards}
+  .hero .acoes-hero .ima{animation:ima-chega .9s cubic-bezier(.2,.8,.2,1) .85s backwards} /* chega puxado, como ímã */
+
+  /* áreas: entram quando aparecem na tela */
+  .anima:not(.visto) :is(.selo,.area-topo h2,.area-topo p,.conta,.item:not(.kpi),.lt-ponto,.passo-n){opacity:0}
+  .anima:not(.visto) .linha-tempo::before{transform:scaleY(0)}
+  .confirmar.anima:not(.visto){opacity:0}
+  .visto:not(.entrou) .selo{animation:estoura .6s cubic-bezier(.2,.9,.3,1.35) backwards}
+  .visto:not(.entrou) .area-topo h2{animation:cortina .75s cubic-bezier(.6,0,.2,1) .06s backwards}
+  .visto:not(.entrou) :is(.area-topo p,.conta){animation:aparece .5s ease-out .3s backwards}
+  .visto:not(.entrou) .item:not(.kpi){animation:sobe .55s cubic-bezier(.2,.8,.2,1) calc(.18s + var(--i, 0) * 60ms) backwards}
+  .visto:not(.entrou) .linha-tempo::before{transform-origin:top;animation:desenha 1.1s cubic-bezier(.6,0,.2,1) .15s backwards}
+  .visto:not(.entrou) :is(.lt-ponto,.passo-n){animation:pinga .45s cubic-bezier(.2,.9,.3,1.5) calc(.32s + var(--i, 0) * 60ms) backwards}
+  .confirmar.visto:not(.entrou){animation:sobe .6s cubic-bezier(.2,.8,.2,1) backwards}
+  .kpi-valor{font-variant-numeric:tabular-nums}
+
   /* ================= TELAS MENORES ================= */
   @media (max-width:900px){
     .hero{grid-template-columns:minmax(0,1fr)}
@@ -317,16 +348,22 @@
     .ver-mais{padding:12px 4px;margin-top:2px}
   }
 
-  /* movimento reduzido: tira as animações automáticas, mantém o "segurar" */
+  /* movimento reduzido (muito celular liga isso na economia de bateria):
+     nada se desloca, gira ou cresce, mas as entradas continuam, só com fade */
   @media (prefers-reduced-motion: reduce){
-    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-    .hold.segurando::before{transition-duration:1.4s!important}
+    .hero :is(.tipo,h1,.sobre,.meta,.resumo,.bp,.ima),.hero-logo,.hero-slogan,.confirmar.visto:not(.entrou),
+    .visto:not(.entrou) :is(.selo,.area-topo h2,.area-topo p,.conta,.item,.lt-ponto,.passo-n){animation-name:aparece!important}
+    .visto:not(.entrou) .linha-tempo::before{animation:none}
+    .pulsa{animation-name:pulsar-cor}
+    .menu,.menu.aberto{transform:none!important}
+    .busca,.lupa,.bp{transition-duration:.01ms!important}
   }
 
   /* ================= IMPRESSÃO / PDF (sempre no tema claro) ================= */
   @media print{
     :root,[data-tema]{color-scheme:light;--fundo:#fff;--superficie:#fff;--superficie-2:#f4f7fc;--linha:#dde4ef;--linha-forte:#cbd5e5;--texto:#0f2343;--sub:#4f607d;--azul-texto:#2c4b77;--pilula:#2c4b77;--bom:#15804b;--ruim:#c9283c;--atencao:#946000;--sombra-area:none}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    *,*::before,*::after{animation:none!important} /* imprimiu no meio de uma entrada: sai tudo no lugar */
     .cabecalho,.acoes-hero,.menu,.aviso{display:none!important}
     body::before{display:none}
     .pagina{padding-top:0;padding-bottom:12px}
@@ -340,6 +377,8 @@
     .confirmar:not(.ok){display:none}
     .confirmar.ok p,.confirmar .bp,.ver-mais,.veu{display:none!important}
     .mais{grid-template-rows:1fr!important}
+    .anima :is(.selo,.area-topo h2,.area-topo p,.conta,.item,.lt-ponto,.passo-n),.confirmar.anima{opacity:1!important;animation:none!important}
+    .linha-tempo::before{transform:none!important;animation:none!important}
   }
 </style>
 </head>
@@ -574,15 +613,15 @@ function buscavel(node, ...partes) {
 // troca com desfoque: um texto vira o outro, tudo em menos de 400 ms
 async function trocarTexto(alvo, novo) {
   if (!alvo || alvo.textContent === novo) return;
-  if (reduz || !alvo.animate) { alvo.textContent = novo; return; }
-  const sumido = { opacity: 0, filter: 'blur(6px)', transform: 'scale(.92)' }, normal = { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' };
+  if (!alvo.animate) { alvo.textContent = novo; return; }
+  const sumido = reduz ? { opacity: 0 } : { opacity: 0, filter: 'blur(6px)', transform: 'scale(.92)' };
+  const normal = reduz ? { opacity: 1 } : { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' };
   try { await alvo.animate([normal, sumido], { duration: 140, easing: 'ease-in' }).finished; } catch (e) {}
   alvo.textContent = novo;
   alvo.animate([sumido, normal], { duration: 200, easing: 'ease-out' });
 }
 // pulsar pra confirmar: a pessoa sente que deu certo
 function pulsar(alvo) {
-  if (reduz) return;
   alvo.classList.remove('pulsa');
   void alvo.offsetWidth;
   alvo.classList.add('pulsa');
@@ -1106,6 +1145,8 @@ async function montarCopia() {
   const copia = document.documentElement.cloneNode(true);
   copia.querySelectorAll('script:not(#gerador-pdf),noscript,iframe,.cabecalho,.menu,.veu,.aviso,.acoes-hero,.rodape,.confirmar:not(.ok),.confirmar .bp,.ver-mais,.kpi .esq').forEach(n => n.remove());
   copia.querySelectorAll('.expansivel').forEach(n => n.classList.add('aberto')); // no PDF todo cartão sai aberto
+  copia.querySelectorAll('.anima').forEach(n => n.classList.remove('anima')); // e tudo à vista, mesmo o que ainda não entrou na tela
+  copia.querySelectorAll('[data-valor-final]').forEach(v => { v.firstChild.textContent = v.dataset.valorFinal; });
   copia.querySelectorAll('.item').forEach(n => { n.classList.remove('apagado', 'achado', 'foco'); n.style.minHeight = n.style.alignSelf = ''; });
   copia.dataset.tema = 'claro';
   const estilo = document.createElement('style');
@@ -1346,19 +1387,77 @@ if (idxPlano >= 0 && !reduz && matchMedia('(hover: hover) and (pointer: fine)').
   hero.addEventListener('pointerleave', soltarIma);
 }
 
+/* números contam de 0 até o valor (PC e celular) */
+function contar(kpi) {
+  const v = kpi.querySelector('.kpi-valor'), no = v && v.firstChild;
+  if (!no || no.nodeType !== 3) return;
+  const final = no.textContent;
+  const m = final.match(/\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/);
+  if (!m) return;
+  const bruto = m[0], dec = (bruto.split(',')[1] || '').length, agrupa = bruto.includes('.');
+  const alvo = parseFloat(bruto.replace(/\./g, '').replace(',', '.'));
+  if (!isFinite(alvo) || alvo === 0) return;
+  const antes = final.slice(0, m.index), depois = final.slice(m.index + bruto.length);
+  const fmt = n => { let [i, d] = n.toFixed(dec).split('.'); if (agrupa) i = i.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); return d ? i + ',' + d : i; };
+  v.dataset.valorFinal = final;
+  const t0 = performance.now(), dur = 1000;
+  const quadro = t => {
+    const f = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - f, 3);
+    no.textContent = f < 1 ? antes + fmt(alvo * e) + depois : final;
+    if (f < 1) requestAnimationFrame(quadro); else delete v.dataset.valorFinal;
+  };
+  requestAnimationFrame(quadro);
+}
+
 /* 5. números: o brilho de carregando revela o conteúdo */
 $$('.kpis').forEach(grade => {
   const kpis = $$('.kpi', grade);
   const revelar = () => kpis.forEach((k, i) => {
     const esq = k.querySelector('.esq');
     if (!esq) return;
-    if (reduz) { esq.remove(); return; }
+    if (reduz) { esq.remove(); contar(k); return; }
     esq.addEventListener('animationend', e => { if (e.animationName === 'revela') esq.remove(); });
-    setTimeout(() => k.classList.add('pronto'), 500 + i * 110);
+    setTimeout(() => { k.classList.add('pronto'); contar(k); }, 500 + i * 110);
   });
   const obs = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { obs.disconnect(); revelar(); } }, { threshold: .25 });
   obs.observe(grade);
 });
+
+/* entradas: cada área entra quando aparece na tela, no PC e no celular */
+if ('IntersectionObserver' in window) {
+  const blocosEntrada = $$('.area, .confirmar');
+  blocosEntrada.forEach(a => {
+    a.classList.add('anima');
+    $$('.item', a).forEach((it, i) => it.style.setProperty('--i', Math.min(i, 8)));
+  });
+  const obsEntrada = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    obsEntrada.unobserve(e.target);
+    e.target.classList.add('visto');
+    setTimeout(() => e.target.classList.add('entrou'), 1800); // depois da entrada, a busca e o "Ver mais" voltam ao normal
+  }), { rootMargin: '0px 0px -10% 0px' });
+  blocosEntrada.forEach(a => obsEntrada.observe(a));
+  addEventListener('beforeprint', () => blocosEntrada.forEach(a => a.classList.add('visto', 'entrou')));
+}
+
+/* toque e clique: o botão afunda e volta com mola, no PC e no celular */
+const PRESSIONAVEIS = '.bp,.ima,.gat,.busca,.tg,.abas button,.ver-mais,.menu button,.marca';
+if (!reduz && 'scale' in document.documentElement.style) {
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest(PRESSIONAVEIS);
+    if (!b || b.classList.contains('barra') || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (b._afunda) b._afunda.cancel();
+    b._afunda = b.animate([{ scale: 1 }, { scale: .94 }], { duration: 110, easing: 'ease-out', fill: 'forwards' });
+    const soltar = () => {
+      removeEventListener('pointerup', soltar);
+      removeEventListener('pointercancel', soltar);
+      if (b._afunda) { b._afunda.cancel(); b._afunda = null; }
+      b.animate([{ scale: .94 }, { scale: 1.05, offset: .45 }, { scale: .99, offset: .75 }, { scale: 1 }], { duration: 420, easing: 'ease-out' });
+    };
+    addEventListener('pointerup', soltar);
+    addEventListener('pointercancel', soltar);
+  }, { passive: true });
+}
 
 /* 2. segurar pra confirmar a leitura */
 const holdTx = hold.querySelector('span');
