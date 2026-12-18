@@ -140,6 +140,11 @@ Tudo fica no começo do `modelo-relatorio.html`:
 - **Curva das áreas:** `--raio` (áreas) e `--raio-bloco` (blocos de dentro).
 - **Fonte:** troque o link do Google Fonts e os nomes em `--fonte-titulo` e `--fonte-texto`.
 - **Logo e slogan:** já estão dentro do arquivo. As versões originais estão na pasta `marca/`.
-- **PDF:** o botão "Salvar em PDF" baixa o arquivo direto, em folhas A4, sem abrir a janela de impressão. Ele aparece na capa e no fim do relatório. Quem preferir a impressão normal acha "Imprimir" no menu •••.
+- **PDF:** o botão "Salvar em PDF" baixa o arquivo direto, em folhas A4, sem abrir a janela de impressão, e no mesmo visual do projeto:
+  - a 1ª folha é uma capa inteira no azul da marca, com logo, slogan, título, quem enviou, resumo e o índice "Neste relatório" com a página de cada área;
+  - as outras folhas têm o fundo do projeto com as áreas arredondadas, o cabeçalho com a logo e o rodapé com a data e o número da página;
+  - área que não cabe numa folha continua na próxima como um cartão inteiro, com o nome da área e "(continuação)".
+
+  O botão aparece na capa e no fim do relatório. Quem preferir a impressão normal acha "Imprimir" no menu •••.
 - **Texto longo:** item com `detalhe` ganha um "Ver mais", que abre o texto dentro do próprio cartão. A busca abre o cartão sozinha quando acha o termo ali, e no PDF o cartão sai aberto.
 - **Animações:** são as mesmas no computador e no celular e se montam sozinhas a partir dos dados, então não há nada para preencher. A capa entra em sequência e cada área entra quando aparece na tela: o título se abre, os cartões chegam um depois do outro e os números contam até o valor. Celular com "reduzir movimento" ligado recebe só esmaecimentos. PDF e impressão sempre saem completos, sem animação.

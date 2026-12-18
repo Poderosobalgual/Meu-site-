@@ -9,7 +9,7 @@ Esta skill transforma o relatório de uma pessoa (gerente, consultor, professor,
 
 ## O código do projeto vem junto: o relatório entregue é ele, com os dados da pessoa
 
-O código completo do projeto está em `assets/modelo-relatorio.html` (cerca de 1.490 linhas e 320 KB). É o mesmo código de todos os relatórios ph.d:
+O código completo do projeto está em `assets/modelo-relatorio.html` (cerca de 1.730 linhas e 330 KB). É o mesmo código de todos os relatórios ph.d:
 
 | linhas (aprox.) | parte do código | muda? |
 |---|---|---|
@@ -18,7 +18,7 @@ O código completo do projeto está em `assets/modelo-relatorio.html` (cerca de 
 | 433 a 523 | **DADOS DO RELATÓRIO**: o `const RELATORIO = { ... };` | **sim: aqui entra o relatório da pessoa** |
 | 525 a 533 | imagens da marca (logo e slogan, embutidas) | não |
 | 535 a 551 | gerador de PDF (html2canvas-pro, embutido) | não |
-| 553 a 1.491 | montagem e animações: monta as áreas a partir dos dados, busca, tema escuro, "Ver mais", botões, PDF | não |
+| 553 a 1.732 | montagem e animações: monta as áreas a partir dos dados, busca, tema escuro, "Ver mais", botões e o PDF (capa inteira no azul da marca com índice, folhas no visual do projeto, cabeçalho e número de página) | não |
 
 O relatório que você entrega é **sempre esse código inteiro**, com só o bloco DADOS DO RELATÓRIO trocado pelo relatório da pessoa. O visual, as animações, a logo e o PDF ficam idênticos em todo relatório, e a pessoa recebe um arquivo pronto para abrir, mandar e salvar em PDF. Por isso:
 

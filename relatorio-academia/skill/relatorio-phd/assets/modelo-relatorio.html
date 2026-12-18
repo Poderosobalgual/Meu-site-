@@ -1124,9 +1124,44 @@ function prepararImpressao() { $$('.kpi .esq').forEach(e => e.remove()); }
 function imprimir() { prepararImpressao(); window.print(); }
 addEventListener('beforeprint', prepararImpressao);
 
-// o PDF é montado a partir de uma cópia da página na largura de computador, em folhas A4
-const PDF = { largura: 1000, margem: 34, espaco: 22, escala: 2, maxPixels: 14e6, a4: [595.28, 841.89] };
+// o PDF é montado a partir de uma cópia da página na largura de computador, em folhas A4:
+// capa inteira no azul da marca e, depois, folhas no fundo do projeto com as áreas arredondadas,
+// cabeçalho com a logo e rodapé com o número da página
+const PDF = {
+  largura: 1000, margem: 34, topo: 100, base: 66, espaco: 22, folga: 26, rotulo: 30,
+  escala: 2, maxPixels: 14e6, a4: [595.28, 841.89],
+  cor: { fundo: '#f3f6fb', texto: '#0f2343', sub: '#4f607d', marinho: '#0e2140' },
+};
 const ITENS_INTEIROS = '.bloco,.kpi,.passo,.pergunta-bloco,.linha-tempo > li,.texto > p';
+const ALTURA_CAPA = Math.round(PDF.largura * PDF.a4[1] / PDF.a4[0]);
+// capa do PDF: uma folha A4 inteira no azul da marca (mesmo degradê e mesmas peças da capa da página)
+const CSS_CAPA_PDF = `
+.capa-pdf{position:absolute;left:0;top:0;z-index:50;width:${PDF.largura}px;height:${ALTURA_CAPA}px;padding:88px 88px 80px;display:flex;flex-direction:column;overflow:hidden;isolation:isolate;color:#fff;background:var(--degrade),var(--marinho);font-family:var(--fonte-texto)}
+.capa-pdf::before{content:"";position:absolute;z-index:-1;right:-250px;top:150px;width:740px;height:740px;border-radius:50%;border:86px solid rgb(255 255 255 / .04)}
+.cp-marca{display:flex;align-items:center;gap:30px}
+.cp-logo{width:136px;height:136px;flex:none;border-radius:50%;border:6px solid #fff;object-fit:cover}
+.cp-mono{display:grid;place-items:center;background:var(--azul-100);font:800 40px/1 var(--fonte-titulo)}
+.cp-slogan{height:54px;width:auto}
+.cp-centro{margin:auto 0;padding:44px 0}
+.capa-pdf .tipo{margin:0 0 22px;padding:7px 16px 7px 13px;font-size:17px}
+.cp-titulo{margin:0;font:800 132px/.88 var(--fonte-titulo);letter-spacing:-.012em;text-wrap:balance}
+.cp-sobre{margin:20px 0 0;font:700 38px/1.1 var(--fonte-titulo);letter-spacing:.01em}
+.capa-pdf .meta{margin:36px 0 0;padding:18px 24px;gap:14px 44px}
+.capa-pdf .meta dt{font-size:14px}
+.capa-pdf .meta dd{font-size:18px}
+.cp-resumo{margin:32px 0 0;max-width:780px;font-size:21px;line-height:1.6;color:#e8eefb}
+.cp-indice{padding:26px 34px 20px;border-radius:26px;background:rgb(3 10 30 / .3)}
+.cp-indice h2{margin:0 0 8px;font:600 15px/1.3 var(--fonte-texto);color:#cfdbf3}
+.cp-indice ol{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;column-gap:48px}
+.cp-indice li{display:flex;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid rgb(255 255 255 / .12);font:600 18px/1.3 var(--fonte-texto)}
+.cp-indice li span{flex:1;min-width:0}
+.cp-indice li b{font:800 22px/1 var(--fonte-titulo);color:var(--amarelo)}
+.capa-pdf.compacta{padding:64px 72px 60px}
+.capa-pdf.compacta .cp-titulo{font-size:104px}
+.capa-pdf.compacta .cp-centro{padding:26px 0}
+.capa-pdf.compacta .cp-resumo{font-size:18px}
+.capa-pdf.compacta .cp-indice li{padding:7px 0;font-size:16px}
+`;
 const deixarPintar = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 // as regras de @media print viram regras normais na cópia usada pelo PDF
@@ -1153,7 +1188,11 @@ async function montarCopia() {
   estilo.textContent = regrasDeImpressao() +
     '*,*::before,*::after{animation:none!important;transition:none!important}html,body{background:#fff!important}' +
     // o gerador não desenha sombra com espalhamento: o anel branco da logo vira borda
-    '.hero-logo{box-shadow:none!important;border:6px solid #fff;box-sizing:border-box}';
+    '.hero-logo{box-shadow:none!important;border:6px solid #fff;box-sizing:border-box}' +
+    // as áreas ficam sem sombra aqui: a sombra é desenhada na folha, em volta de cada pedaço
+    '.area,.confirmar{box-shadow:none!important}' +
+    // números com largura fixa só servem para a contagem; o gerador desenha melhor os números normais
+    '.kpi-valor{font-variant-numeric:normal!important}' + CSS_CAPA_PDF;
   copia.querySelector('head').append(estilo);
   const quadro = document.createElement('iframe');
   quadro.setAttribute('aria-hidden', 'true');
@@ -1172,9 +1211,9 @@ async function montarCopia() {
   return quadro;
 }
 
-// mede cada parte (capa, áreas, confirmação) e onde dá para cortar sem partir um item
+// mede cada parte (áreas e confirmação) e onde dá para cortar sem partir um item
 function medirPartes(doc) {
-  const els = $$('.hero, .area, .confirmar', doc);
+  const els = $$('.area, .confirmar', doc);
   const caixas = els.map(e => e.getBoundingClientRect());
   const x0 = Math.min(...caixas.map(c => c.left)), x1 = Math.max(...caixas.map(c => c.right));
   const partes = els.map((e, i) => {
@@ -1185,34 +1224,203 @@ function medirPartes(doc) {
     // o primeiro item fica sempre junto do título da área
     const cortes = topos.slice(1).map(t => Math.round((Math.max(0, ...filhos.filter(f => f.topo < t - 1).map(f => f.base)) + t) / 2))
       .filter(v => v > 0 && v < c.height);
-    return { el: e, x: c.left - x0, w: c.width, h: c.height, cortes, capa: e.classList.contains('hero') };
+    const cs = doc.defaultView.getComputedStyle(e);
+    return {
+      el: e, x: c.left - x0, w: c.width, h: c.height, cortes,
+      raio: parseFloat(cs.borderTopLeftRadius) || 0,
+      fundo: cs.backgroundColor,
+      borda: parseFloat(cs.borderTopWidth) ? cs.borderTopColor : '',
+      titulo: txt(($('.area-topo h2', e) || {}).textContent),
+    };
   });
-  return { largura: x1 - x0, partes };
+  return { largura: els.length ? x1 - x0 : PDF.largura - 48, partes };
 }
 
-// distribui as partes nas folhas; área grande é cortada entre uma fileira e outra
+// distribui as partes nas folhas, entre o cabeçalho e o rodapé. Área grande é cortada entre uma
+// fileira e outra; cada pedaço vira um cartão inteiro, e o que continua leva o nome da área em cima
 function paginar(partes, alturaFolha) {
   const folhas = [[]];
-  const limite = alturaFolha - PDF.margem, util = alturaFolha - 2 * PDF.margem;
-  let y = PDF.margem;
+  const limite = alturaFolha - PDF.base, util = limite - PDF.topo;
+  let y = PDF.topo;
   const atual = () => folhas[folhas.length - 1];
-  const nova = () => { folhas.push([]); y = PDF.margem; };
-  const por = (p, sy, sh) => { atual().push({ p, sy, sh, dy: y }); y += sh; };
+  const nova = () => { folhas.push([]); y = PDF.topo; };
+  const por = (p, sy, sh) => {
+    const continua = sy > 0, segue = sy + sh < p.h - 1;
+    const rotulo = continua ? PDF.rotulo : 0, pt = continua ? PDF.folga : 0, pb = segue ? PDF.folga : 0;
+    atual().push({ p, sy, sh, dy: y + rotulo, pt, pb, continua });
+    y += rotulo + pt + sh + pb;
+  };
   partes.forEach(p => {
-    if (p.capa) { if (atual().length) nova(); por(p, 0, Math.min(p.h, util)); nova(); return; } // capa sozinha na 1ª folha
     let ini = 0;
     while (p.h - ini > 1) {
-      const resta = limite - y, falta = p.h - ini;
+      const extra = ini > 0 ? PDF.rotulo + PDF.folga : 0; // rótulo e respiro do pedaço que continua
+      const resta = limite - y - extra, falta = p.h - ini;
       if (falta <= resta) { por(p, ini, falta); y += PDF.espaco; break; }
-      const corte = p.cortes.filter(c => c > ini && c - ini <= resta).pop();
-      if (atual().length && falta <= util && (corte === undefined || corte - ini < falta * .4)) { nova(); continue; }
+      const corte = p.cortes.filter(c => c > ini && c - ini <= resta - PDF.folga).pop();
+      if (atual().length && falta <= util - extra && (corte === undefined || corte - ini < falta * .4)) { nova(); continue; }
+      // área maior que uma folha começando no pé da folha só com o título e um item: começa na próxima
+      if (atual().length && ini === 0 && (corte === undefined || corte < util * .3)) { nova(); continue; }
       if (corte !== undefined) { por(p, ini, corte - ini); ini = corte; nova(); continue; }
       if (atual().length) { nova(); continue; }
-      por(p, ini, resta); ini += resta; nova(); // não cabe nem numa folha inteira: corta na altura da folha
+      const sh = Math.max(40, resta - PDF.folga); // não cabe nem numa folha inteira: corta na altura da folha
+      por(p, ini, sh); ini += sh; nova();
     }
   });
   if (!atual().length) folhas.pop();
   return folhas;
+}
+
+// ---- desenho das folhas ----
+function carregarImagem(src) {
+  return new Promise(ok => {
+    if (!txt(src)) { ok(null); return; }
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => ok(null);
+    i.src = txt(src);
+  });
+}
+function pintarDeCor(img, cor) { // o slogan é branco; no fundo claro da folha ele sai no azul-marinho
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth; c.height = img.naturalHeight;
+  const x = c.getContext('2d');
+  x.drawImage(img, 0, 0);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = cor;
+  x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+function caminhoArredondado(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+const fonteFolha = (peso, tam, E) => `${peso} ${tam * E}px Barlow, system-ui, -apple-system, "Segoe UI", sans-serif`;
+function caber(ctx, s, max) { // corta com reticências o que não cabe na linha
+  if (ctx.measureText(s).width <= max) return s;
+  while (s.length > 1 && ctx.measureText(s + '…').width > max) s = s.slice(0, -1);
+  return s.trimEnd() + '…';
+}
+
+// cabeçalho (faixa do degradê, logo, tipo, período e slogan) e rodapé (data e número da página)
+function desenharMoldura(ctx, W, H, E, numero, total, marca) {
+  const m = PDF.margem, C = PDF.cor;
+  const g = ctx.createLinearGradient(0, 0, W * E, 0);
+  [[0, .35], [.38, 1], [.68, .75], [1, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(44,75,119,${a})`));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W * E, 6 * E);
+  let xt = m;
+  if (marca.logo) {
+    const d = 44, y = 29;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc((m + d / 2) * E, (y + d / 2) * E, (d / 2) * E, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(marca.logo, m * E, y * E, d * E, d * E);
+    ctx.restore();
+    xt = m + d + 14;
+  }
+  let fim = W - m;
+  if (marca.slogan) {
+    const h = 24, w = h * marca.slogan.width / marca.slogan.height;
+    ctx.drawImage(marca.slogan, (W - m - w) * E, (51 - h / 2) * E, w * E, h * E);
+    fim = W - m - w - 28;
+  }
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = C.texto;
+  ctx.font = fonteFolha(700, 16, E);
+  ctx.fillText(caber(ctx, txt(R.tipo) || nomeMarca, (fim - xt) * E), xt * E, 48 * E);
+  ctx.fillStyle = C.sub;
+  ctx.font = fonteFolha(500, 13.5, E);
+  ctx.fillText(caber(ctx, [txt(R.titulo), txt(R.sobre)].filter(Boolean).join(', '), (fim - xt) * E), xt * E, 67 * E);
+  const yb = (H - 27) * E;
+  ctx.font = fonteFolha(500, 13, E);
+  ctx.fillText(txt(R.emitidoEm) ? 'Emitido em ' + txt(R.emitidoEm) : nomeMarca, m * E, yb);
+  ctx.textAlign = 'right';
+  ctx.font = fonteFolha(700, 13, E);
+  ctx.fillText(`Página ${numero} de ${total}`, (W - m) * E, yb);
+  ctx.textAlign = 'left';
+}
+
+// um pedaço de área vira um cartão inteiro: sombra, fundo, cantos arredondados e borda
+function desenharPedaco(ctx, q, img, E) {
+  const p = q.p, C = PDF.cor;
+  const x = (PDF.margem + p.x) * E, y = q.dy * E, w = p.w * E, h = (q.pt + q.sh + q.pb) * E, r = p.raio * E;
+  if (q.continua && p.titulo) {
+    ctx.fillStyle = C.sub;
+    ctx.font = fonteFolha(700, 14, E);
+    ctx.fillText(caber(ctx, p.titulo + ' (continuação)', w), x + 6 * E, y - 10 * E);
+  }
+  ctx.save(); // sombra igual à das áreas na página
+  ctx.shadowColor = 'rgba(15,35,67,.09)';
+  ctx.shadowBlur = 30 * E;
+  ctx.shadowOffsetY = 12 * E;
+  caminhoArredondado(ctx, x, y, w, h, r);
+  ctx.fillStyle = p.fundo && p.fundo !== 'rgba(0, 0, 0, 0)' ? p.fundo : '#fff';
+  ctx.fill();
+  ctx.restore();
+  ctx.save();
+  caminhoArredondado(ctx, x, y, w, h, r);
+  ctx.clip();
+  const sy = Math.min(q.sy * img.esc, img.c.height - 1), sh = Math.min(q.sh * img.esc, img.c.height - sy);
+  ctx.drawImage(img.c, 0, sy, img.c.width, sh, x, y + q.pt * E, w, (sh / img.esc) * E);
+  ctx.restore();
+  if (p.borda) {
+    caminhoArredondado(ctx, x + .5 * E, y + .5 * E, w - E, h - E, r);
+    ctx.strokeStyle = p.borda;
+    ctx.lineWidth = E;
+    ctx.stroke();
+  }
+}
+
+// monta a capa do PDF dentro da cópia, já com o índice das áreas e a página de cada uma
+function montarCapaPdf(doc, indice) {
+  const mk = (tag, cls, texto) => {
+    const n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (texto != null) n.textContent = texto;
+    return n;
+  };
+  const capa = mk('section', 'capa-pdf');
+  const marca = mk('div', 'cp-marca');
+  if (txt(M.logo)) { const i = mk('img', 'cp-logo'); i.alt = ''; i.src = txt(M.logo); marca.append(i); }
+  else marca.append(mk('div', 'cp-logo cp-mono', 'PHD'));
+  if (txt(M.sloganImagem)) { const s = mk('img', 'cp-slogan'); s.alt = ''; s.src = txt(M.sloganImagem); marca.append(s); }
+  const centro = mk('div', 'cp-centro');
+  if (txt(R.tipo)) centro.append(mk('p', 'tipo', txt(R.tipo)));
+  centro.append(mk('h1', 'cp-titulo', txt(R.titulo) || 'Relatório'));
+  if (txt(R.sobre)) centro.append(mk('p', 'cp-sobre', txt(R.sobre)));
+  const meta = mk('dl', 'meta');
+  [['Enviado por', R.enviadoPor], ['Período', R.periodo], ['Emitido em', R.emitidoEm]].forEach(([rot, val]) => {
+    if (!txt(val)) return;
+    const d = mk('div');
+    d.append(mk('dt', null, rot), mk('dd', null, txt(val)));
+    meta.append(d);
+  });
+  if (meta.children.length) centro.append(meta);
+  if (txt(R.resumo)) centro.append(mk('p', 'cp-resumo', txt(R.resumo)));
+  capa.append(marca, centro);
+  if (indice.length) {
+    const nav = mk('div', 'cp-indice');
+    nav.append(mk('h2', null, 'Neste relatório'));
+    const ol = mk('ol');
+    ol.style.gridTemplateRows = `repeat(${Math.ceil(indice.length / 2)}, auto)`;
+    indice.forEach(([titulo, pagina]) => {
+      const li = mk('li');
+      li.append(mk('span', null, titulo), mk('b', null, String(pagina)));
+      ol.append(li);
+    });
+    nav.append(ol);
+    capa.append(nav);
+  }
+  doc.body.append(capa);
+  return capa;
 }
 
 // escreve o arquivo PDF: uma imagem JPEG por folha A4
@@ -1246,42 +1454,75 @@ async function gerarPdf(progresso) {
   try {
     const h2c = quadro.contentWindow.html2canvas;
     if (typeof h2c !== 'function') throw new Error('O gerador de PDF não carregou.');
-    progresso(.12);
-    const { largura, partes } = medirPartes(quadro.contentDocument);
+    progresso(.1);
+    const doc = quadro.contentDocument;
+    const { largura, partes } = medirPartes(doc);
     const largFolha = largura + 2 * PDF.margem, altFolha = largFolha * PDF.a4[1] / PDF.a4[0];
     const folhas = paginar(partes, altFolha);
     const ultimaFolha = new Map();
     folhas.forEach((f, i) => f.forEach(q => ultimaFolha.set(q.p, i)));
-    const imagens = new Map(), prontas = [];
-    const total = partes.length + folhas.length;
-    let feitos = 0;
-    const avancar = () => progresso(.12 + .83 * (++feitos / total));
+    const totalFolhas = folhas.length + 1; // a capa é a folha 1
     const E = PDF.escala;
-    for (let i = 0; i < folhas.length; i++) {
+    const [logo, slogan] = await Promise.all([carregarImagem(M.logo), carregarImagem(M.sloganImagem)]);
+    const marca = { logo, slogan: slogan && pintarDeCor(slogan, PDF.cor.marinho) };
+    const imagens = new Map(), prontas = [];
+    const total = partes.length + folhas.length + 1;
+    let feitos = 0;
+    const avancar = () => progresso(.1 + .85 * (++feitos / total));
+    const novaFolha = () => {
       const tela = document.createElement('canvas');
       tela.width = Math.round(largFolha * E);
       tela.height = Math.round(altFolha * E);
-      const ctx = tela.getContext('2d');
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(0, 0, tela.width, tela.height);
-      for (const q of folhas[i]) {
-        let img = imagens.get(q.p);
-        if (!img) {
-          const esc = Math.min(E, Math.sqrt(PDF.maxPixels / (q.p.w * q.p.h))); // celular tem limite de tamanho de imagem
-          await deixarPintar();
-          img = { c: await h2c(q.p.el, { scale: esc, backgroundColor: '#ffffff', logging: false, useCORS: true }), esc };
-          imagens.set(q.p, img);
-          avancar();
-        }
-        const sy = Math.min(q.sy * img.esc, img.c.height - 1), sh = Math.min(q.sh * img.esc, img.c.height - sy);
-        ctx.drawImage(img.c, 0, sy, img.c.width, sh, (PDF.margem + q.p.x) * E, q.dy * E, q.p.w * E, (sh / img.esc) * E);
-      }
-      imagens.forEach((img, p) => { if (ultimaFolha.get(p) === i) { img.c.width = img.c.height = 0; imagens.delete(p); } });
+      return tela;
+    };
+    const guardar = async tela => {
       await deixarPintar();
       const jpg = await new Promise((ok, falha) => tela.toBlob(b => (b ? ok(b) : falha(new Error('Não deu para criar a imagem da folha.'))), 'image/jpeg', .9));
       prontas.push({ bytes: new Uint8Array(await jpg.arrayBuffer()), w: tela.width, h: tela.height });
       tela.width = tela.height = 0;
       avancar();
+    };
+
+    // folha 1: a capa, com o índice das áreas e a página de cada uma
+    {
+      const indice = [];
+      folhas.forEach((f, i) => f.forEach(q => { if (!q.continua && q.p.titulo) indice.push([q.p.titulo, i + 2]); }));
+      const capa = montarCapaPdf(doc, indice);
+      await Promise.all($$('img', capa).map(i => (i.decode ? i.decode().catch(() => {}) : null)));
+      if (capa.scrollHeight > capa.clientHeight + 1) capa.classList.add('compacta'); // muito texto: a capa aperta um pouco
+      const esc = Math.min(E * largFolha / PDF.largura, Math.sqrt(PDF.maxPixels / (PDF.largura * ALTURA_CAPA)));
+      await deixarPintar();
+      const c = await h2c(capa, { scale: esc, backgroundColor: PDF.cor.marinho, logging: false, useCORS: true, width: PDF.largura, height: ALTURA_CAPA });
+      const tela = novaFolha();
+      const ctx = tela.getContext('2d');
+      ctx.fillStyle = PDF.cor.marinho;
+      ctx.fillRect(0, 0, tela.width, tela.height);
+      ctx.drawImage(c, 0, 0, tela.width, tela.height);
+      c.width = c.height = 0;
+      capa.remove();
+      await guardar(tela);
+    }
+
+    // as outras folhas: fundo do projeto, cabeçalho, áreas como cartões e rodapé
+    for (let i = 0; i < folhas.length; i++) {
+      const tela = novaFolha();
+      const ctx = tela.getContext('2d');
+      ctx.fillStyle = PDF.cor.fundo;
+      ctx.fillRect(0, 0, tela.width, tela.height);
+      desenharMoldura(ctx, largFolha, altFolha, E, i + 2, totalFolhas, marca);
+      for (const q of folhas[i]) {
+        let img = imagens.get(q.p);
+        if (!img) {
+          const esc = Math.min(E, Math.sqrt(PDF.maxPixels / (q.p.w * q.p.h))); // celular tem limite de tamanho de imagem
+          await deixarPintar();
+          img = { c: await h2c(q.p.el, { scale: esc, backgroundColor: null, logging: false, useCORS: true }), esc };
+          imagens.set(q.p, img);
+          avancar();
+        }
+        desenharPedaco(ctx, q, img, E);
+      }
+      imagens.forEach((img, p) => { if (ultimaFolha.get(p) === i) { img.c.width = img.c.height = 0; imagens.delete(p); } });
+      await guardar(tela);
     }
     const titulo = [txt(R.tipo), txt(R.titulo)].filter(Boolean).join(': ') + (txt(R.sobre) ? ' (' + txt(R.sobre) + ')' : '');
     return arquivoPdf(prontas, titulo || 'Relatório');
