@@ -70,40 +70,6 @@
       ],
       "graficos": [
         {
-          "grafico": "comparacao",
-          "titulo": "Outubro e novembro lado a lado",
-          "descricao": "",
-          "unidade": "",
-          "categorias": [
-            "Novas matrículas",
-            "Cancelamentos",
-            "Satisfação (NPS)"
-          ],
-          "series": [
-            {
-              "nome": "Outubro",
-              "valores": [
-                120,
-                56,
-                63
-              ]
-            },
-            {
-              "nome": "Novembro",
-              "valores": [
-                142,
-                61,
-                68
-              ]
-            }
-          ],
-          "situacoes": [
-            "bom",
-            "ruim",
-            "bom"
-          ]
-        },
-        {
           "grafico": "rosca",
           "titulo": "Quem cancelou",
           "descricao": "Tempo de casa de quem saiu.",

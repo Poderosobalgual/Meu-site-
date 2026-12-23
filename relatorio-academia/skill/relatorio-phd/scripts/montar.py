@@ -268,6 +268,44 @@ def conferir_graficos(c, onde, graficos):
             c.aviso(og, "\"melhor\" tem que ser \"maior\" ou \"menor\".")
 
 
+def conferir_grafico_x_cartoes(c, onde, graficos, itens):
+    """Um número que aparece no cartão e no gráfico tem que ser o mesmo nos dois."""
+    cartoes = {norm(i.get("nome")): i for i in itens if isinstance(i, dict) and i.get("nome")}
+    for gi, g in enumerate(graficos, 1):
+        if not isinstance(g, dict) or not isinstance(g.get("categorias"), list) or not isinstance(g.get("series"), list):
+            continue
+        og = f"{onde} gráfico {gi}"
+        tipo = TIPOS_GRAFICO.get(re.sub(r"[\s_]+", "-", norm(g.get("grafico"))), "barras")
+        series = [s for s in g["series"] if isinstance(s, dict) and isinstance(s.get("valores"), list)]
+        if not series:
+            continue
+        repetidos = []
+        for ci, cat in enumerate(g["categorias"]):
+            k = cartoes.get(norm(cat))
+            if not k:
+                continue
+            repetidos.append(str(cat))
+            ultima = series[-1]["valores"]
+            atual = numero(ultima[ci]) if ci < len(ultima) else None
+            no_cartao = numero(k.get("valor"))
+            valor_txt = str(k.get("valor") or "")
+            if atual is not None and no_cartao is not None:
+                escala = 1000 if " mil" in valor_txt.lower() else 1e6 if " mi" in valor_txt.lower() else 1
+                if abs(no_cartao * escala - atual) > max(0.051 * escala, abs(atual) * 0.0005):
+                    c.erro(og, f"\"{cat}\": o gráfico mostra {f"{atual:g}".replace(".", ",")}, mas o cartão diz {valor_txt}. Use o mesmo número nos dois.")
+            if tipo == "comparacao" and len(series) >= 2 and k.get("variacao"):
+                antes = numero(series[0]["valores"][ci]) if ci < len(series[0]["valores"]) else None
+                if antes and atual is not None:
+                    var_txt = str(k.get("variacao"))
+                    var_cartao = numero(var_txt)
+                    em_pontos = "pt" in var_txt.lower() or "p.p" in var_txt.lower() or str(g.get("unidade") or "") in ("%", "pts", "pontos")
+                    var_grafico = (atual - antes) if em_pontos else (atual - antes) / abs(antes) * 100
+                    if var_cartao is not None and abs(var_cartao - var_grafico) > 0.6:
+                        c.erro(og, f"\"{cat}\": pelo gráfico a variação é {f"{var_grafico:+.1f}".replace(".", ",")}{' pts' if em_pontos else '%'}, mas o cartão diz {var_txt}. Confira as contas.")
+        if repetidos and tipo == "comparacao":
+            c.aviso(og, f"repete o que os cartões já mostram ({', '.join(repetidos)}). Gráfico bom mostra algo a mais: evolução, divisão do total ou distância da meta.")
+
+
 def conferir(d):
     c = Conferencia()
     if not isinstance(d, dict):
@@ -321,6 +359,8 @@ def conferir(d):
         graficos = a.get("graficos")
         if graficos is not None:
             conferir_graficos(c, onde, graficos)
+            if isinstance(graficos, list) and isinstance(a.get("itens"), list):
+                conferir_grafico_x_cartoes(c, onde, graficos, a["itens"])
         if tipo == "graficos":
             if not isinstance(graficos, list) or not graficos:
                 c.aviso(onde, "área \"graficos\" sem a lista \"graficos\": ela não vai aparecer.")

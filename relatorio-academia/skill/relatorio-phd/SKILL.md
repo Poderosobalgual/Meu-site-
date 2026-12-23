@@ -9,23 +9,23 @@ Esta skill transforma o relatório de uma pessoa (gerente, consultor, professor,
 
 ## O código do projeto vem junto: o relatório entregue é ele, com os dados da pessoa
 
-O código completo do projeto está em `assets/modelo-relatorio.html` (cerca de 2.130 linhas e 360 KB). É o mesmo código de todos os relatórios ph.d:
+O código completo do projeto está em `assets/modelo-relatorio.html` (cerca de 2.170 linhas e 570 KB). É o mesmo código de todos os relatórios ph.d:
 
 | linhas (aprox.) | parte do código | muda? |
 |---|---|---|
-| 1 a 464 | estilo: cores, fontes, áreas arredondadas, gráficos, animações, versão de impressão | não |
-| 466 a 512 | estrutura da página: topo, menu de abas, busca, capa, rodapé | não |
-| 514 a 615 | **DADOS DO RELATÓRIO**: o `const RELATORIO = { ... };` | **sim: aqui entra o relatório da pessoa** |
-| 617 a 625 | imagens da marca (logo e slogan, embutidas) | não |
-| 627 a 643 | gerador de PDF (html2canvas-pro, embutido) | não |
-| 645 a 2.128 | montagem e animações: monta as áreas e os gráficos a partir dos dados, busca, tema escuro, "Ver mais", botões e o PDF (capa inteira no azul da marca com índice, folhas no visual do projeto, cabeçalho e número de página) | não |
+| 1 a 479 | fontes embutidas (o relatório abre igual sem internet) e estilo: cores, áreas arredondadas, gráficos, animações, versão de impressão | não |
+| 481 a 530 | estrutura da página: topo, menu de abas, busca, capa, rodapé | não |
+| 532 a 629 | **DADOS DO RELATÓRIO**: o `const RELATORIO = { ... };` | **sim: aqui entra o relatório da pessoa** |
+| 631 a 639 | imagens da marca (logo e slogan, embutidas) | não |
+| 641 a 657 | gerador de PDF (html2canvas-pro, embutido) | não |
+| 659 a 2.165 | montagem e animações: monta as áreas e os gráficos a partir dos dados, busca, tema escuro, "Ver mais", botões e o PDF (capa inteira no azul da marca com índice, folhas no visual do projeto, cabeçalho e número de página) | não |
 
 O relatório que você entrega é **sempre esse código inteiro**, com só o bloco DADOS DO RELATÓRIO trocado pelo relatório da pessoa. O visual, as animações, a logo e o PDF ficam idênticos em todo relatório, e a pessoa recebe um arquivo pronto para abrir, mandar e salvar em PDF. Por isso:
 
 - **Não escreva um HTML novo**, nem uma versão "parecida", resumida ou refeita. Ela sairia com outro visual e sem a logo, as animações ou o PDF.
-- **Não mostre o relatório como artifact ou como código colado na conversa.** O arquivo tem 360 KB: não cabe numa resposta, e a cópia sairia cortada ou reescrita. Entregue o arquivo.
+- **Não mostre o relatório como artifact ou como código colado na conversa.** O arquivo tem 570 KB: não cabe numa resposta, e a cópia sairia cortada ou reescrita. Entregue o arquivo.
 - **Não entregue só o bloco de dados** quando dá para gerar o arquivo. A pessoa quer o relatório pronto, e não uma peça para montar.
-- **Não edite o código à mão.** A logo e o gerador de PDF ficam em linhas enormes, e um caractere fora do lugar quebra o arquivo inteiro.
+- **Não edite o código à mão.** As fontes, a logo e o gerador de PDF ficam em linhas enormes, e um caractere fora do lugar quebra o arquivo inteiro.
 
 O seu trabalho é só o conteúdo:
 1. ler o relatório;
@@ -167,7 +167,8 @@ Quando o material tem números que se comparam, mostre a comparação em gráfic
 **Regras:**
 - **Só com números do material**, ou com contas conferidas feitas com eles. Nunca estime um valor para completar o gráfico. Valor que falta vai como `null`, e a falta entra na conferência ou em `semDados`.
 - **Um gráfico precisa de pelo menos 2 números para comparar.** Um número sozinho fica num cartão da área `numeros`.
-- **Não repita o que o cartão já diz.** O gráfico tem que mostrar algo a mais: a evolução, a divisão do total, a distância da meta ou vários indicadores lado a lado.
+- **Não repita o que o cartão já diz.** O gráfico tem que mostrar algo a mais: a evolução, a divisão do total, a distância da meta ou indicadores que não estão nos cartões.
+- **O mesmo número é igual em todo lugar.** Se um indicador aparece no cartão e no gráfico, o valor e a variação têm que bater ("+18%" no cartão e "+18,3%" no gráfico confundem quem lê). O `montar.py` dá ERRO quando não batem.
 - **Uma unidade por gráfico.** Reais e alunos não vão no mesmo gráfico: faça dois.
 - **Limites:**
   - até 3 séries (2 na `comparacao`, 1 na `meta` e na `rosca`);
@@ -258,10 +259,10 @@ Quando o material tem números que se comparam, mostre a comparação em gráfic
 **`graficos`** (opcional, em qualquer área, ou na área do tipo `graficos`): uma lista de gráficos.
 ```json
 "graficos": [
-  { "grafico": "comparacao", "titulo": "Outubro e novembro lado a lado", "descricao": "", "unidade": "",
-    "categorias": ["Novas matrículas", "Cancelamentos"],
-    "series": [ { "nome": "Outubro", "valores": [120, 56] }, { "nome": "Novembro", "valores": [142, 61] } ],
-    "situacoes": ["bom", "ruim"] },
+  { "grafico": "comparacao", "titulo": "Check-ins por turno", "descricao": "", "unidade": "",
+    "categorias": ["Manhã", "Tarde", "Noite"],
+    "series": [ { "nome": "Outubro", "valores": [3120, 1980, 4410] }, { "nome": "Novembro", "valores": [3390, 2010, 4720] } ],
+    "melhor": "maior" },
   { "grafico": "meta", "titulo": "Metas do mês", "categorias": ["Matrículas", "Avaliações físicas"],
     "series": [ { "nome": "Feito", "valores": [102, 48] } ], "metas": [90, 60] },
   { "grafico": "rosca", "titulo": "Quem cancelou", "total": "cancelamentos",

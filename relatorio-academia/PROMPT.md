@@ -138,8 +138,9 @@ areas: uma lista, na ordem do relatório da pessoa. Cada área tem:
     metas: [só na "meta", um por categoria], situacoes: [só na "comparacao": "bom" | "ruim" | "atencao" | "neutro", um por linha],
     melhor: "maior" | "menor" (só na "comparacao", quando vale para todas as linhas), total: texto embaixo do total da "rosca" }
   Os valores vão como número, sem aspas e com ponto decimal (186.4, 1284); o modelo mostra no formato brasileiro. unidade: "R$", "%", "kg", uma palavra como "alunos" ou "".
-  Exemplo: { grafico: "comparacao", titulo: "Outubro e novembro lado a lado", categorias: ["Novas matrículas", "Cancelamentos"],
-    series: [{ nome: "Outubro", valores: [120, 56] }, { nome: "Novembro", valores: [142, 61] }], situacoes: ["bom", "ruim"] }
+  Exemplo: { grafico: "comparacao", titulo: "Check-ins por turno", categorias: ["Manhã", "Tarde", "Noite"],
+    series: [{ nome: "Outubro", valores: [3120, 1980, 4410] }, { nome: "Novembro", valores: [3390, 2010, 4720] }], melhor: "maior" }
+  Se um indicador aparece no cartão e no gráfico, o valor e a variação têm que ser os mesmos nos dois.
 
 semDados: lista de frases com o que faltou no relatório ou o que você teve que supor. Use lista vazia [] se não faltou nada.
 
@@ -147,7 +148,7 @@ Limites: títulos de item até 60 caracteres, descrições até 160 caracteres e
 Campo sem informação fica "" e lista sem itens fica []. Área vazia some sozinha.
 
 # COMO ENTREGAR
-O modelo tem a logo, o slogan e o gerador de PDF da ph.d sports dentro do próprio arquivo, em linhas muito longas nos blocos "IMAGENS DA MARCA" e "GERADOR DE PDF". Essas linhas não podem ser alteradas.
+O modelo tem as fontes, a logo, o slogan e o gerador de PDF da ph.d sports dentro do próprio arquivo, em linhas muito longas nos blocos "FONTES", "IMAGENS DA MARCA" e "GERADOR DE PDF". Essas linhas não podem ser alteradas.
 
 Formato A (o preferido, se você consegue rodar código ou criar arquivos):
 - Abra o arquivo anexado com código. Troque só o trecho entre as linhas "DADOS DO RELATÓRIO — INÍCIO" e "DADOS DO RELATÓRIO — FIM" pelo novo bloco e salve como um arquivo novo.
@@ -181,7 +182,7 @@ Tudo fica no começo do `modelo-relatorio.html`:
 
 - **Cores:** `--azul` (azul da logo), `--amarelo` (amarelo da logo) e `--marinho` (fundo da capa). A escala 35 / 100 / 75 / 0 do degradê se ajusta sozinha.
 - **Curva das áreas:** `--raio` (áreas) e `--raio-bloco` (blocos de dentro).
-- **Fonte:** troque o link do Google Fonts e os nomes em `--fonte-titulo` e `--fonte-texto`.
+- **Fonte:** Barlow e Barlow Condensed ficam embutidas no bloco `FONTES`, então o relatório abre igual sem internet e não chama nenhum site. Para trocar, substitua os `@font-face` desse bloco e os nomes em `--fonte-titulo` e `--fonte-texto`.
 - **Logo e slogan:** já estão dentro do arquivo. As versões originais estão na pasta `marca/`.
 - **PDF:** o botão "Salvar em PDF" baixa o arquivo direto, em folhas A4, sem abrir a janela de impressão, e no mesmo visual do projeto:
   - a 1ª folha é uma capa inteira no azul da marca, com logo, slogan, título, quem enviou, resumo e o índice "Neste relatório" com a página de cada área;
